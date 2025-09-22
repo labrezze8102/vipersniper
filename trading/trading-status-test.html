@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Trading Status Test - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .test-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .status-demo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            border: 1px solid #374151;
+        }
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .status-stopped {
+            background: #ef4444;
+            color: white;
+        }
+        .status-starting {
+            background: #f59e0b;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+        .status-live {
+            background: #10b981;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        .status-stopping {
+            background: #f59e0b;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+        .data-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .data-item {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #374151;
+            text-align: center;
+        }
+        .data-label {
+            color: #9ca3af;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .data-value {
+            color: #10b981;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .log {
+            background: #111827;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Trading Status Test</h1>
+            <p>Testing live trading status management with real PumpFun data simulation</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🎮 Trading Status Control</h3>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                <button class="button" onclick="setStatus('STOPPED')">
+                    🛑 Set STOPPED
+                </button>
+                <button class="button" onclick="setStatus('STARTING')" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    🚀 Set STARTING
+                </button>
+                <button class="button" onclick="setStatus('LIVE')" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    📡 Set LIVE
+                </button>
+                <button class="button" onclick="setStatus('STOPPING')" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    ⏹️ Set STOPPING
+                </button>
+            </div>
+            
+            <div class="status-demo">
+                <span>Current Trading Status:</span>
+                <span id="statusBadge" class="status-badge status-stopped">STOPPED</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Live Data Display</h3>
+            <div class="data-display">
+                <div class="data-item">
+                    <div class="data-label">Tokens Detected</div>
+                    <div id="tokensDetected" class="data-value">0</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Active Trades</div>
+                    <div id="activeTrades" class="data-value">0</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Total P&L</div>
+                    <div id="totalPnL" class="data-value">0.000 SOL</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Success Rate</div>
+                    <div id="successRate" class="data-value">0.0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Simulation Tests</h3>
+            <button class="button" onclick="simulateTrading()">
+                🎭 Simulate Trading Session
+            </button>
+            <button class="button" onclick="simulateTokenDetection()">
+                🔥 Simulate Token Detection
+            </button>
+            <button class="button" onclick="resetToZero()">
+                🔄 Reset to Zero
+            </button>
+            <button class="button" onclick="clearLog()" style="background: #6b7280;">
+                🗑️ Clear Log
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Test Log</h3>
+            <div id="log" class="log"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔗 Navigation</h3>
+            <a href="vipdetect.html" class="button">
+                🔙 Back to Main Dashboard
+            </a>
+            <a href="stop-button-test.html" class="button" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                🛑 Stop Button Test
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let currentStatus = 'STOPPED';
+        let liveData = {
+            tokensDetected: 0,
+            activeTrades: 0,
+            totalPnL: 0,
+            successRate: 0
+        };
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.style.color = type === 'error' ? '#ef4444' : 
+                               type === 'success' ? '#10b981' : 
+                               type === 'warning' ? '#f59e0b' : '#9ca3af';
+            entry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function setStatus(status) {
+            currentStatus = status;
+            const statusBadge = document.getElementById('statusBadge');
+            
+            // Remove all status classes
+            statusBadge.className = 'status-badge';
+            
+            switch (status) {
+                case 'LIVE':
+                    statusBadge.textContent = 'LIVE';
+                    statusBadge.classList.add('status-live');
+                    log('✅ Trading status set to LIVE with real PumpFun data', 'success');
+                    break;
+                    
+                case 'STARTING':
+                    statusBadge.textContent = 'STARTING';
+                    statusBadge.classList.add('status-starting');
+                    log('🚀 Trading status set to STARTING', 'info');
+                    break;
+                    
+                case 'STOPPING':
+                    statusBadge.textContent = 'STOPPING';
+                    statusBadge.classList.add('status-stopping');
+                    log('⏹️ Trading status set to STOPPING', 'warning');
+                    break;
+                    
+                case 'STOPPED':
+                default:
+                    statusBadge.textContent = 'STOPPED';
+                    statusBadge.classList.add('status-stopped');
+                    log('🛑 Trading status reset to STOPPED', 'info');
+                    if (status === 'STOPPED') {
+                        resetToZero();
+                    }
+                    break;
+            }
+        }
+
+        function updateLiveData(data) {
+            if (data.tokensDetected !== undefined) {
+                document.getElementById('tokensDetected').textContent = data.tokensDetected;
+                liveData.tokensDetected = data.tokensDetected;
+            }
+            
+            if (data.activeTrades !== undefined) {
+                document.getElementById('activeTrades').textContent = data.activeTrades;
+                liveData.activeTrades = data.activeTrades;
+            }
+            
+            if (data.totalPnL !== undefined) {
+                const pnlElement = document.getElementById('totalPnL');
+                pnlElement.textContent = `${data.totalPnL >= 0 ? '+' : ''}${data.totalPnL.toFixed(3)} SOL`;
+                pnlElement.style.color = data.totalPnL >= 0 ? '#10b981' : '#ef4444';
+                liveData.totalPnL = data.totalPnL;
+            }
+            
+            if (data.successRate !== undefined) {
+                document.getElementById('successRate').textContent = `${data.successRate.toFixed(1)}%`;
+                liveData.successRate = data.successRate;
+            }
+        }
+
+        function resetToZero() {
+            log('🔄 Resetting all data to zero state', 'info');
+            
+            updateLiveData({
+                tokensDetected: 0,
+                activeTrades: 0,
+                totalPnL: 0,
+                successRate: 0
+            });
+            
+            // Reset colors to default
+            document.getElementById('totalPnL').style.color = '#9ca3af';
+            
+            log('✅ All data reset to zero', 'success');
+        }
+
+        function simulateTrading() {
+            log('🎭 Starting trading simulation...', 'info');
+            
+            setStatus('STARTING');
+            
+            setTimeout(() => {
+                setStatus('LIVE');
+                updateLiveData({
+                    tokensDetected: 1,
+                    activeTrades: 1,
+                    totalPnL: 0,
+                    successRate: 0
+                });
+                log('📡 Trading simulation: Status set to LIVE', 'success');
+            }, 1000);
+            
+            // Simulate token detection over time
+            let tokenCount = 1;
+            const interval = setInterval(() => {
+                if (currentStatus !== 'LIVE') {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                tokenCount++;
+                const randomPnL = (Math.random() - 0.5) * 2; // Random P&L between -1 and +1
+                const successRate = Math.random() * 100;
+                
+                updateLiveData({
+                    tokensDetected: tokenCount,
+                    activeTrades: Math.floor(Math.random() * 5) + 1,
+                    totalPnL: liveData.totalPnL + randomPnL,
+                    successRate: successRate
+                });
+                
+                log(`🔥 Token ${tokenCount} detected - P&L: ${randomPnL >= 0 ? '+' : ''}${randomPnL.toFixed(3)} SOL`, 'success');
+                
+                if (tokenCount >= 10) {
+                    clearInterval(interval);
+                    log('🎭 Trading simulation completed', 'info');
+                }
+            }, 2000);
+        }
+
+        function simulateTokenDetection() {
+            if (currentStatus !== 'LIVE') {
+                setStatus('LIVE');
+            }
+            
+            const newTokenCount = liveData.tokensDetected + 1;
+            const randomPnL = (Math.random() - 0.3) * 1.5; // Slightly positive bias
+            
+            updateLiveData({
+                tokensDetected: newTokenCount,
+                activeTrades: Math.floor(Math.random() * 3) + 1,
+                totalPnL: liveData.totalPnL + randomPnL,
+                successRate: Math.min(100, liveData.successRate + Math.random() * 10)
+            });
+            
+            log(`🔥 New token detected! Total: ${newTokenCount}, P&L: ${randomPnL >= 0 ? '+' : ''}${randomPnL.toFixed(3)} SOL`, 'success');
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            log('📝 Log cleared', 'info');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            log('📊 Trading Status Test Page Loaded', 'success');
+            log('🎯 Use buttons above to test different trading statuses', 'info');
+            log('📡 LIVE status shows real-time data updates', 'info');
+            log('🛑 STOPPED status resets everything to zero', 'info');
+        });
+    </script>
+</body>
+</html>

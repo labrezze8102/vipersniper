@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Functionality Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        .test-button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .test-button:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        .test-button:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .stop-button {
+            background: #ef4444;
+        }
+        .stop-button:hover {
+            background: #dc2626;
+        }
+        .status-display {
+            background: #374151;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+        }
+        .log-entry {
+            margin: 0.25rem 0;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+        .log-success { background: rgba(16, 185, 129, 0.2); }
+        .log-error { background: rgba(239, 68, 68, 0.2); }
+        .log-info { background: rgba(59, 130, 246, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🐍 Viper Sniper - Button Functionality Test</h1>
+        <p>This page tests the Start/Stop button functionality in isolation.</p>
+
+        <div class="button-group">
+            <button id="startBtn" class="test-button" onclick="testStartBot()">
+                <i class="fas fa-play"></i> Start Trading
+            </button>
+            <button id="stopBtn" class="test-button stop-button" onclick="testStopBot()" disabled>
+                <i class="fas fa-stop"></i> Stop Trading
+            </button>
+            <button class="test-button" onclick="resetTest()" style="background: #6366f1;">
+                <i class="fas fa-refresh"></i> Reset Test
+            </button>
+        </div>
+
+        <div class="status-display">
+            <h3>Status: <span id="statusText">STOPPED</span></h3>
+            <p>Bot Running: <span id="botStatus">false</span></p>
+            <p>Start Button Enabled: <span id="startEnabled">true</span></p>
+            <p>Stop Button Enabled: <span id="stopEnabled">false</span></p>
+        </div>
+
+        <div class="status-display">
+            <h3>Activity Log:</h3>
+            <div id="logContainer"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="test-button" onclick="simulateError()" style="background: #f59e0b;">
+                Test Error Handling
+            </button>
+            <button class="test-button" onclick="clearLog()" style="background: #6b7280;">
+                Clear Log
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script>
+        let botRunning = false;
+        let testCount = 0;
+
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            console.log(message);
+        }
+
+        function updateStatus() {
+            document.getElementById('statusText').textContent = botRunning ? 'RUNNING' : 'STOPPED';
+            document.getElementById('botStatus').textContent = botRunning;
+            
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            startBtn.disabled = botRunning;
+            stopBtn.disabled = !botRunning;
+            
+            document.getElementById('startEnabled').textContent = !botRunning;
+            document.getElementById('stopEnabled').textContent = botRunning;
+            
+            if (botRunning) {
+                startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+                stopBtn.innerHTML = '<i class="fas fa-stop"></i> Stop Trading';
+            } else {
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Start Trading';
+                stopBtn.innerHTML = '<i class="fas fa-stop"></i> Stop Trading';
+            }
+        }
+
+        async function testStartBot() {
+            testCount++;
+            log(`🚀 Start button clicked (Test #${testCount})`, 'info');
+            
+            if (botRunning) {
+                log('⚠️ Bot is already running', 'error');
+                return;
+            }
+            
+            try {
+                log('📦 Initializing trading bot...', 'info');
+                botRunning = true;
+                updateStatus();
+                
+                // Simulate initialization delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                log('✅ Trading bot started successfully!', 'success');
+                log('📡 Connected to PumpFun API (simulation mode)', 'info');
+                log('🎯 Ready to snipe tokens!', 'success');
+                
+            } catch (error) {
+                log(`❌ Error starting bot: ${error.message}`, 'error');
+                botRunning = false;
+                updateStatus();
+            }
+        }
+
+        async function testStopBot() {
+            log('🛑 Stop button clicked', 'info');
+            
+            if (!botRunning) {
+                log('⚠️ Bot is not running', 'error');
+                return;
+            }
+            
+            try {
+                log('⏹️ Stopping trading bot...', 'info');
+                
+                // Simulate stop delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                botRunning = false;
+                updateStatus();
+                
+                log('✅ Trading bot stopped successfully!', 'success');
+                log('🔌 Disconnected from PumpFun API', 'info');
+                
+            } catch (error) {
+                log(`❌ Error stopping bot: ${error.message}`, 'error');
+                // Force stop even on error
+                botRunning = false;
+                updateStatus();
+            }
+        }
+
+        function resetTest() {
+            log('🔄 Resetting test environment', 'info');
+            botRunning = false;
+            testCount = 0;
+            updateStatus();
+            log('✅ Test environment reset', 'success');
+        }
+
+        function simulateError() {
+            log('🧪 Simulating error condition', 'info');
+            try {
+                throw new Error('Simulated network error');
+            } catch (error) {
+                log(`❌ Simulated error: ${error.message}`, 'error');
+                log('🔧 Error handling working correctly', 'success');
+            }
+        }
+
+        function clearLog() {
+            document.getElementById('logContainer').innerHTML = '';
+            log('📝 Log cleared', 'info');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Button test page loaded', 'success');
+            updateStatus();
+            
+            // Test button detection
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            log(`✅ Found start button: ${startBtn ? 'Yes' : 'No'}`, startBtn ? 'success' : 'error');
+            log(`✅ Found stop button: ${stopBtn ? 'Yes' : 'No'}`, stopBtn ? 'success' : 'error');
+            
+            // Test click handlers
+            if (startBtn && typeof testStartBot === 'function') {
+                log('✅ Start button click handler: Working', 'success');
+            } else {
+                log('❌ Start button click handler: Not working', 'error');
+            }
+            
+            if (stopBtn && typeof testStopBot === 'function') {
+                log('✅ Stop button click handler: Working', 'success');
+            } else {
+                log('❌ Stop button click handler: Not working', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

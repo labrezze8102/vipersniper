@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐍 Token Identification & Navigation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .test-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .log {
+            background: #111827;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        .token-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .token-card {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 1px solid #374151;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .token-card:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2);
+        }
+        .token-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #10b981;
+        }
+        .token-symbol {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .token-mint {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #6b7280;
+            word-break: break-all;
+            margin-bottom: 0.5rem;
+        }
+        .token-url {
+            color: #3b82f6;
+            font-size: 0.8rem;
+            text-decoration: underline;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+        .risk-high { color: #ef4444; }
+        .risk-medium { color: #f59e0b; }
+        .risk-low { color: #10b981; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐍 Token Identification & Navigation Test</h1>
+            <p>Real PumpFun Token Detection with Automatic Navigation</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 Token Identification Tests</h3>
+            <button class="button" onclick="testRealTokenFetch()">
+                📊 Fetch Real PumpFun Tokens
+            </button>
+            <button class="button" onclick="testTokenDetails()">
+                🔍 Test Token Details Fetch
+            </button>
+            <button class="button" onclick="testTokenNavigation()">
+                🔗 Test Token Navigation
+            </button>
+            <button class="button" onclick="clearResults()">
+                🗑️ Clear Results
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Test Log</h3>
+            <div id="log" class="log"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Detected Tokens</h3>
+            <div id="tokenGrid" class="token-grid">
+                <div style="grid-column: 1 / -1; text-align: center; color: #6b7280; padding: 2rem;">
+                    No tokens detected yet. Click "Fetch Real PumpFun Tokens" to start.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include PumpFun API -->
+    <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.min.js"></script>
+    <script src="js/dex-router.js"></script>
+    <script src="js/pumpfun-api.js"></script>
+
+    <script>
+        let pumpFunAPI = null;
+        let detectedTokens = [];
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.style.color = type === 'error' ? '#ef4444' : 
+                               type === 'success' ? '#10b981' : 
+                               type === 'warning' ? '#f59e0b' : '#9ca3af';
+            entry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        async function initializePumpFunAPI() {
+            if (!pumpFunAPI) {
+                log('🔧 Initializing PumpFun API...', 'info');
+                pumpFunAPI = new PumpFunAPI();
+                pumpFunAPI.realTimeMode = true;
+                
+                // Subscribe to new tokens
+                pumpFunAPI.subscribe((event, data) => {
+                    if (event === 'newToken') {
+                        handleNewToken(data);
+                    }
+                });
+                
+                log('✅ PumpFun API initialized', 'success');
+            }
+            return pumpFunAPI;
+        }
+
+        async function testRealTokenFetch() {
+            try {
+                log('🔍 Testing real PumpFun token fetch...', 'info');
+                
+                const api = await initializePumpFunAPI();
+                
+                // Fetch real tokens
+                await api.fetchNewTokens();
+                
+                log('✅ Real token fetch completed', 'success');
+                
+            } catch (error) {
+                log(`❌ Real token fetch failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testTokenDetails() {
+            try {
+                log('🔍 Testing token details fetch...', 'info');
+                
+                const api = await initializePumpFunAPI();
+                
+                // Test with a known token mint (example)
+                const testMint = 'So11111111111111111111111111111111111111112'; // SOL mint as example
+                
+                const details = await api.fetchTokenDetails(testMint);
+                
+                if (details) {
+                    log(`✅ Token details fetched successfully for ${testMint}`, 'success');
+                    log(`📋 Token name: ${details.name || 'N/A'}`, 'info');
+                    log(`🏷️ Token symbol: ${details.symbol || 'N/A'}`, 'info');
+                } else {
+                    log(`⚠️ No details found for ${testMint}`, 'warning');
+                }
+                
+            } catch (error) {
+                log(`❌ Token details test failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testTokenNavigation() {
+            try {
+                log('🔗 Testing token navigation...', 'info');
+                
+                // Create a test token
+                const testToken = {
+                    name: 'Test Navigation Token',
+                    symbol: 'TEST',
+                    mint: 'TestMint123456789',
+                    pumpFunUrl: 'https://pump.fun/TestMint123456789',
+                    dataQuality: 'Real',
+                    source: 'Test'
+                };
+                
+                // Test navigation function
+                navigateToTokenDetails(testToken);
+                
+                log('✅ Token navigation test completed', 'success');
+                
+            } catch (error) {
+                log(`❌ Token navigation test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function handleNewToken(tokenData) {
+            try {
+                log(`🎯 New token detected: ${tokenData.name} (${tokenData.symbol})`, 'success');
+                log(`🔑 Mint: ${tokenData.mint}`, 'info');
+                log(`🔗 PumpFun URL: ${tokenData.pumpFunUrl}`, 'info');
+                
+                // Add to detected tokens
+                detectedTokens.push(tokenData);
+                
+                // Update display
+                updateTokenDisplay();
+                
+            } catch (error) {
+                log(`❌ Error handling new token: ${error.message}`, 'error');
+            }
+        }
+
+        function updateTokenDisplay() {
+            const tokenGrid = document.getElementById('tokenGrid');
+            
+            if (detectedTokens.length === 0) {
+                tokenGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; color: #6b7280; padding: 2rem;">
+                        No tokens detected yet. Click "Fetch Real PumpFun Tokens" to start.
+                    </div>
+                `;
+                return;
+            }
+            
+            tokenGrid.innerHTML = detectedTokens.map(token => {
+                const riskScore = typeof token.risk === 'object' ? token.risk.score : token.risk || 50;
+                const riskClass = riskScore > 70 ? 'risk-high' : riskScore > 40 ? 'risk-medium' : 'risk-low';
+                
+                return `
+                    <div class="token-card" onclick="navigateToTokenDetails(${JSON.stringify(token).replace(/"/g, '&quot;')})">
+                        <div class="token-name">${token.name || 'Unknown Token'}</div>
+                        <div class="token-symbol">${token.symbol || 'UNK'}</div>
+                        <div class="token-mint">Mint: ${token.mint || 'N/A'}</div>
+                        <div style="margin: 0.5rem 0;">
+                            <span style="color: #9ca3af;">Risk: </span>
+                            <span class="${riskClass}">${riskScore}%</span>
+                        </div>
+                        <div style="margin: 0.5rem 0;">
+                            <span style="color: #9ca3af;">Source: </span>
+                            <span style="color: #10b981;">${token.source || 'PumpFun'}</span>
+                        </div>
+                        ${token.dataQuality === 'Real' ? '<div style="color: #10b981; font-size: 0.8rem;">✓ REAL DATA</div>' : ''}
+                        <div class="token-url">Click to view on PumpFun</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function navigateToTokenDetails(tokenData) {
+            try {
+                if (!tokenData || !tokenData.mint) {
+                    throw new Error('Invalid token data or missing mint address');
+                }
+
+                // Clean mint address
+                const cleanMint = tokenData.mint.trim();
+
+                // Validate mint address format
+                if (!/^[A-Za-z0-9]{32,44}$/.test(cleanMint)) {
+                    log(`⚠️ Unusual mint address format: ${cleanMint}`, 'warning');
+                }
+
+                // Generate correct PumpFun URL
+                const pumpFunUrl = `https://pump.fun/${cleanMint}`;
+
+                log(`🔗 Navigating to token:`, 'info');
+                log(`  📛 Name: ${tokenData.name || 'Unknown'}`, 'info');
+                log(`  🏷️ Symbol: ${tokenData.symbol || 'UNK'}`, 'info');
+                log(`  🔑 Mint: ${cleanMint}`, 'info');
+                log(`  📍 URL: ${pumpFunUrl}`, 'info');
+
+                // Open in new tab with fallback
+                const newWindow = window.open(pumpFunUrl, '_blank', 'noopener,noreferrer');
+
+                if (newWindow) {
+                    log(`✅ Successfully opened ${tokenData.name} on PumpFun`, 'success');
+                } else {
+                    // Fallback method
+                    const link = document.createElement('a');
+                    link.href = pumpFunUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    log(`✅ Opened ${tokenData.name} on PumpFun (fallback)`, 'success');
+                }
+
+            } catch (error) {
+                log(`❌ Navigation failed: ${error.message}`, 'error');
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('log').innerHTML = '';
+            detectedTokens = [];
+            updateTokenDisplay();
+            log('📝 Results cleared', 'info');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🐍 Token Identification Test Page Loaded', 'success');
+            log('🔧 Ready to test real PumpFun token identification', 'info');
+        });
+    </script>
+</body>
+</html>

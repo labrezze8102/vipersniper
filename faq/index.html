@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ | Viper Sniper Bot</title>
+    <link rel="stylesheet" href="../styles/modern.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-snake" style="color: #10b981;"></i>
+                <span>Viper Sniper</span>
+            </div>
+            <div class="nav-menu">
+                <a href="../index.html" class="nav-link">Home</a>
+                <a href="../prices/index.html" class="nav-link">Pricing</a>
+                <a href="../contact/index.html" class="nav-link">Contact</a>
+                <a href="../trading/vipdetect.html" class="nav-link nav-cta">🚀 Launch Bot</a>
+            </div>
+        </div>
+    </nav>
+
+    <section style="margin-top: 70px; padding: 6rem 0; background: var(--dark-bg); min-height: 100vh;">
+        <div class="container">
+            <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
+                <h1 style="font-size: 3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">
+                    Frequently Asked Questions
+                </h1>
+                <p style="font-size: 1.125rem; color: var(--text-secondary);">
+                    Find answers to common questions about our Viper Sniper Bot.
+                </p>
+            </div>
+
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div class="faq-item" style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; overflow: hidden;">
+                    <div class="faq-question" style="padding: 1.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleFaq(this)">
+                        <h3 style="color: var(--text-primary); margin: 0;">What is Viper Sniper Bot?</h3>
+                        <i class="fas fa-chevron-down" style="color: var(--text-secondary); transition: transform 0.3s ease;"></i>
+                    </div>
+                    <div class="faq-answer" style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); display: none;">
+                        Viper Sniper Bot is an advanced automated trading bot designed specifically for the Solana blockchain and pump.fun platform. It uses AI technology to identify profitable trading opportunities and execute trades with lightning speed.
+                    </div>
+                </div>
+
+                <div class="faq-item" style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; overflow: hidden;">
+                    <div class="faq-question" style="padding: 1.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleFaq(this)">
+                        <h3 style="color: var(--text-primary); margin: 0;">How does the AI protection work?</h3>
+                        <i class="fas fa-chevron-down" style="color: var(--text-secondary); transition: transform 0.3s ease;"></i>
+                    </div>
+                    <div class="faq-answer" style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); display: none;">
+                        Our AI protection system analyzes multiple factors including contract code, liquidity patterns, developer behavior, and market signals to detect potential scams, rug-pulls, and honeypots before you invest.
+                    </div>
+                </div>
+
+                <div class="faq-item" style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; overflow: hidden;">
+                    <div class="faq-question" style="padding: 1.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleFaq(this)">
+                        <h3 style="color: var(--text-primary); margin: 0;">Is my wallet safe?</h3>
+                        <i class="fas fa-chevron-down" style="color: var(--text-secondary); transition: transform 0.3s ease;"></i>
+                    </div>
+                    <div class="faq-answer" style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); display: none;">
+                        Yes, your wallet remains completely under your control. Our bot only requires trading permissions and never has access to withdraw your funds. You can revoke permissions at any time.
+                    </div>
+                </div>
+
+                <div class="faq-item" style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; overflow: hidden;">
+                    <div class="faq-question" style="padding: 1.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleFaq(this)">
+                        <h3 style="color: var(--text-primary); margin: 0;">What's the minimum investment required?</h3>
+                        <i class="fas fa-chevron-down" style="color: var(--text-secondary); transition: transform 0.3s ease;"></i>
+                    </div>
+                    <div class="faq-answer" style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); display: none;">
+                        You can start with as little as 0.01 SOL per trade. However, we recommend having at least 1-2 SOL in your wallet for optimal trading opportunities and to cover transaction fees.
+                    </div>
+                </div>
+
+                <div class="faq-item" style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; overflow: hidden;">
+                    <div class="faq-question" style="padding: 1.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleFaq(this)">
+                        <h3 style="color: var(--text-primary); margin: 0;">Can I customize the trading strategy?</h3>
+                        <i class="fas fa-chevron-down" style="color: var(--text-secondary); transition: transform 0.3s ease;"></i>
+                    </div>
+                    <div class="faq-answer" style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); display: none;">
+                        Absolutely! You can customize various parameters including investment amounts, slippage tolerance, take profit targets, stop loss levels, and risk management settings to match your trading style.
+                    </div>
+                </div>
+
+                <div class="faq-item" style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; overflow: hidden;">
+                    <div class="faq-question" style="padding: 1.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleFaq(this)">
+                        <h3 style="color: var(--text-primary); margin: 0;">Do you offer customer support?</h3>
+                        <i class="fas fa-chevron-down" style="color: var(--text-secondary); transition: transform 0.3s ease;"></i>
+                    </div>
+                    <div class="faq-answer" style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); display: none;">
+                        Yes, we provide 24/7 customer support through Telegram, Discord, and email. Pro and Enterprise users get priority support with faster response times.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            
+            if (answer.style.display === 'none' || answer.style.display === '') {
+                answer.style.display = 'block';
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                answer.style.display = 'none';
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    </script>
+</body>
+</html>

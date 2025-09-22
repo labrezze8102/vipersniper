@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Token Debug Test - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .test-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .debug-output {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        .test-table {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid #374151;
+        }
+        #testTableBody {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: rgba(31, 41, 55, 0.6);
+            border-radius: 6px;
+            border: 1px solid #4b5563;
+        }
+        .token-row {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+            display: grid;
+            grid-template-columns: 3fr 1.2fr 1.2fr 1fr 1fr 1.2fr;
+            gap: 0.5rem;
+            align-items: center;
+            min-height: 80px;
+        }
+        .token-row:hover {
+            background: rgba(55, 65, 81, 0.8);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .column-content {
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .column-content.left-align {
+            text-align: left;
+            justify-content: flex-start;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Token Debug Test</h1>
+            <p>Testing the token detection and display system to identify why tokens are not showing</p>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Token System Tests</h2>
+            <p>Click the buttons below to test different aspects of the token system:</p>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;">
+                <button class="button" onclick="testTableBodyExists()">
+                    🔍 Check Table Body
+                </button>
+                <button class="button" onclick="testAddSimpleToken()">
+                    ➕ Add Simple Token
+                </button>
+                <button class="button" onclick="testAddComplexToken()">
+                    🚀 Add Complex Token
+                </button>
+                <button class="button" onclick="testClearTable()">
+                    🗑️ Clear Table
+                </button>
+                <button class="button" onclick="testStartBot()">
+                    ▶️ Test Start Bot
+                </button>
+                <button class="button" onclick="clearDebugLog()">
+                    🧹 Clear Log
+                </button>
+            </div>
+
+            <div class="debug-output" id="debugOutput">
+                <div style="color: #10b981;">🔍 Debug output will appear here...</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Test Token Table</h2>
+            <p>This is a simplified version of the token table for testing:</p>
+            
+            <div class="test-table">
+                <div style="display: grid; grid-template-columns: 3fr 1.2fr 1.2fr 1fr 1fr 1.2fr; gap: 0.5rem; padding: 0.5rem; background: rgba(55, 65, 81, 0.6); border-radius: 6px; margin-bottom: 1rem; font-weight: 600; color: #e5e7eb;">
+                    <div>Token Details</div>
+                    <div style="text-align: center;">Status</div>
+                    <div style="text-align: center;">Detection</div>
+                    <div style="text-align: center;">Position</div>
+                    <div style="text-align: center;">P&L</div>
+                    <div style="text-align: center;">Success Rate</div>
+                </div>
+                <div id="testTableBody">
+                    <div style="display: flex; align-items: center; justify-content: center; height: 150px; color: #9ca3af;">
+                        <div style="text-align: center;">
+                            <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                            <div>No tokens added yet</div>
+                            <div style="font-size: 0.8rem; margin-top: 0.5rem;">Click "Add Simple Token" to test</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔗 Navigation</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button">
+                    🔙 Back to Main Dashboard
+                </a>
+                <a href="compact-settings-demo.html" class="button" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    📱 Compact Settings
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let debugLog = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            debugLog.push(logEntry);
+            
+            const output = document.getElementById('debugOutput');
+            const color = type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : '#e5e7eb';
+            output.innerHTML += `<div style="color: ${color};">${logEntry}</div>`;
+            output.scrollTop = output.scrollHeight;
+            
+            console.log(logEntry);
+        }
+
+        function clearDebugLog() {
+            debugLog = [];
+            document.getElementById('debugOutput').innerHTML = '<div style="color: #10b981;">🔍 Debug output cleared...</div>';
+        }
+
+        function testTableBodyExists() {
+            log('🔍 Testing table body existence...', 'info');
+            
+            const testTableBody = document.getElementById('testTableBody');
+            const mainTableBody = document.getElementById('tableBody');
+            
+            log(`Test table body found: ${!!testTableBody}`, testTableBody ? 'success' : 'error');
+            log(`Main table body found: ${!!mainTableBody}`, mainTableBody ? 'success' : 'error');
+            
+            if (testTableBody) {
+                log(`Test table body children: ${testTableBody.children.length}`, 'info');
+            }
+            if (mainTableBody) {
+                log(`Main table body children: ${mainTableBody.children.length}`, 'info');
+            }
+        }
+
+        function testAddSimpleToken() {
+            log('➕ Testing simple token addition...', 'info');
+            
+            const tableBody = document.getElementById('testTableBody');
+            if (!tableBody) {
+                log('❌ Test table body not found!', 'error');
+                return;
+            }
+
+            // Clear existing content
+            tableBody.innerHTML = '';
+
+            const tokenData = {
+                name: 'Test Token',
+                symbol: 'TEST',
+                mint: 'test_' + Date.now(),
+                detectedAt: Date.now(),
+                source: 'Debug-Test'
+            };
+
+            const row = document.createElement('div');
+            row.className = 'token-row';
+            row.innerHTML = `
+                <div class="column-content left-align">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700;">
+                            ${tokenData.symbol.charAt(0)}
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; color: white;">${tokenData.name}</div>
+                            <div style="font-size: 0.8rem; color: #3b82f6;">$${tokenData.symbol}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="column-content">
+                    <span style="background: #f59e0b; color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">ANALYZING</span>
+                </div>
+                <div class="column-content">
+                    <div style="text-align: center;">
+                        <div style="font-weight: 600; color: white;">${new Date(tokenData.detectedAt).toLocaleTimeString()}</div>
+                        <div style="font-size: 0.7rem; color: #10b981;">${tokenData.source}</div>
+                    </div>
+                </div>
+                <div class="column-content">
+                    <div style="color: #f59e0b;">Analyzing...</div>
+                </div>
+                <div class="column-content">
+                    <div style="color: #6b7280;">0.000 SOL</div>
+                </div>
+                <div class="column-content">
+                    <div style="color: #10b981; font-weight: 600;">75%</div>
+                </div>
+            `;
+
+            tableBody.appendChild(row);
+            log('✅ Simple token added successfully!', 'success');
+            log(`Table body now has ${tableBody.children.length} children`, 'info');
+        }
+
+        function testAddComplexToken() {
+            log('🚀 Testing complex token addition...', 'info');
+            
+            const tableBody = document.getElementById('testTableBody');
+            if (!tableBody) {
+                log('❌ Test table body not found!', 'error');
+                return;
+            }
+
+            const tokenData = {
+                name: 'Complex Test Token',
+                symbol: 'COMPLEX',
+                mint: 'complex_' + Date.now(),
+                price: 0.000123,
+                marketCap: 125000,
+                volume24h: 45000,
+                holders: 567,
+                detectedAt: Date.now(),
+                source: 'PumpFun-Live',
+                dataQuality: 'Real'
+            };
+
+            const row = document.createElement('div');
+            row.className = 'token-row';
+            row.innerHTML = `
+                <div class="column-content left-align">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div style="position: relative;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #7c3aed); display: flex; align-items: center; justify-content: center; border: 2px solid #10b981; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                                <div style="color: white; font-weight: 700; font-size: 0.875rem;">${tokenData.symbol.charAt(0)}</div>
+                            </div>
+                            <div style="position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: #10b981; border-radius: 50%; border: 2px solid #1f2937;"></div>
+                        </div>
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
+                                <div style="font-weight: 700; color: white; font-size: 0.95rem;">${tokenData.name}</div>
+                                <div style="background: #10b981; color: white; padding: 1px 4px; border-radius: 4px; font-size: 0.5rem; font-weight: 600;">LIVE</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
+                                <div style="font-size: 0.8rem; color: #3b82f6; font-weight: 600;">$${tokenData.symbol}</div>
+                                <div style="font-size: 0.7rem; color: #9ca3af;">• 2m</div>
+                                <div style="font-size: 0.7rem; color: #9ca3af;">• $${tokenData.price}</div>
+                            </div>
+                            <div style="display: flex; gap: 0.75rem; margin-top: 6px;">
+                                <div style="font-size: 0.65rem; color: #9ca3af;">MC: $${(tokenData.marketCap/1000).toFixed(0)}K</div>
+                                <div style="font-size: 0.65rem; color: #9ca3af;">Vol: $${(tokenData.volume24h/1000).toFixed(0)}K</div>
+                                <div style="font-size: 0.65rem; color: #9ca3af;">Holders: ${tokenData.holders}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="column-content">
+                    <span style="background: #10b981; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">BOUGHT</span>
+                </div>
+                <div class="column-content">
+                    <div style="text-align: center;">
+                        <div style="font-weight: 600; color: white; font-size: 0.85rem;">${new Date(tokenData.detectedAt).toLocaleTimeString()}</div>
+                        <div style="font-size: 0.7rem; color: #10b981; font-weight: 600;">${tokenData.source}</div>
+                        <div style="font-size: 0.65rem; color: #6b7280;">Detected 1m ago</div>
+                    </div>
+                </div>
+                <div class="column-content">
+                    <div style="text-align: center;">
+                        <div style="font-weight: 600; color: white; font-size: 0.85rem;">0.50 SOL</div>
+                        <div style="font-size: 0.65rem; color: #9ca3af;">@ $${tokenData.price}</div>
+                    </div>
+                </div>
+                <div class="column-content">
+                    <div style="text-align: center;">
+                        <div style="font-weight: 600; color: #10b981; font-size: 0.85rem;">+0.125 SOL</div>
+                        <div style="font-size: 0.7rem; color: #10b981;">+25.0%</div>
+                        <div style="font-size: 0.65rem; color: #6b7280;">Unrealized</div>
+                    </div>
+                </div>
+                <div class="column-content">
+                    <div style="text-align: center;">
+                        <div style="position: relative; display: inline-block;">
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background: conic-gradient(#10b981 85%, #374151 85%); display: flex; align-items: center; justify-content: center;">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: #1f2937; display: flex; align-items: center; justify-content: center;">
+                                    <div style="color: #10b981; font-weight: 700; font-size: 0.7rem;">85%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="color: #10b981; font-size: 0.6rem; font-weight: 600; text-transform: uppercase;">EXCELLENT</div>
+                    </div>
+                </div>
+            `;
+
+            tableBody.appendChild(row);
+            log('✅ Complex token added successfully!', 'success');
+            log(`Table body now has ${tableBody.children.length} children`, 'info');
+        }
+
+        function testClearTable() {
+            log('🗑️ Clearing test table...', 'info');
+            
+            const tableBody = document.getElementById('testTableBody');
+            if (!tableBody) {
+                log('❌ Test table body not found!', 'error');
+                return;
+            }
+
+            tableBody.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; height: 150px; color: #9ca3af;">
+                    <div style="text-align: center;">
+                        <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <div>Table cleared</div>
+                        <div style="font-size: 0.8rem; margin-top: 0.5rem;">Ready for new tokens</div>
+                    </div>
+                </div>
+            `;
+            
+            log('✅ Test table cleared successfully!', 'success');
+        }
+
+        function testStartBot() {
+            log('▶️ Testing start bot functionality...', 'info');
+            
+            // Check if main dashboard functions are available
+            if (typeof window.manualStartBot === 'function') {
+                log('✅ Main start bot function found!', 'success');
+                log('🚀 Calling main start bot...', 'info');
+                try {
+                    window.manualStartBot();
+                    log('✅ Start bot called successfully!', 'success');
+                } catch (error) {
+                    log(`❌ Error calling start bot: ${error.message}`, 'error');
+                }
+            } else {
+                log('❌ Main start bot function not found', 'error');
+                log('ℹ️ This test page is isolated from the main dashboard', 'info');
+            }
+        }
+
+        // Initialize the test page
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🔍 Token Debug Test initialized', 'success');
+            log('📊 Ready to test token system functionality', 'info');
+        });
+    </script>
+</body>
+</html>

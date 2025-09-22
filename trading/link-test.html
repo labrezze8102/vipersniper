@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔗 Token Link Test - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .test-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .test-button {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        .test-button:hover {
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+        .log {
+            background: #111827;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        .token-test {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .token-info {
+            flex: 1;
+        }
+        .token-name {
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+        .token-mint {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #9ca3af;
+            word-break: break-all;
+        }
+        .token-url {
+            font-size: 0.8rem;
+            color: #3b82f6;
+            margin-top: 0.25rem;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔗 Token Link Test</h1>
+            <p>Testing PumpFun Token Link Generation and Navigation</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Link Generation Tests</h3>
+            <button class="button" onclick="generateTestTokens()">
+                🎯 Generate Test Tokens
+            </button>
+            <button class="button test-button" onclick="testAllLinks()">
+                🔗 Test All Links
+            </button>
+            <button class="button" onclick="clearLog()" style="background: #6b7280;">
+                🗑️ Clear Log
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Test Log</h3>
+            <div id="log" class="log"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Test Tokens</h3>
+            <div id="tokenTests"></div>
+        </div>
+    </div>
+
+    <script>
+        let testTokens = [];
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.style.color = type === 'error' ? '#ef4444' : 
+                               type === 'success' ? '#10b981' : 
+                               type === 'warning' ? '#f59e0b' : '#9ca3af';
+            entry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function generateTestTokens() {
+            log('🎯 Generating test tokens...', 'info');
+            
+            testTokens = [
+                {
+                    name: 'Solana',
+                    symbol: 'SOL',
+                    mint: 'So11111111111111111111111111111111111111112'
+                },
+                {
+                    name: 'USD Coin',
+                    symbol: 'USDC',
+                    mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+                },
+                {
+                    name: 'Test Token Alpha',
+                    symbol: 'TESTA',
+                    mint: 'TestMintAddress123456789012345678901234'
+                },
+                {
+                    name: 'Demo Token Beta',
+                    symbol: 'TESTB',
+                    mint: 'DemoMintAddress987654321098765432109876'
+                },
+                {
+                    name: 'Sample Token Gamma',
+                    symbol: 'TESTG',
+                    mint: 'SampleMintAddr111222333444555666777888'
+                }
+            ];
+
+            displayTestTokens();
+            log(`✅ Generated ${testTokens.length} test tokens`, 'success');
+        }
+
+        function displayTestTokens() {
+            const container = document.getElementById('tokenTests');
+            
+            if (testTokens.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #6b7280; padding: 2rem;">No test tokens generated yet.</div>';
+                return;
+            }
+
+            container.innerHTML = testTokens.map((token, index) => {
+                const pumpFunUrl = `https://pump.fun/${token.mint}`;
+                
+                return `
+                    <div class="token-test">
+                        <div class="token-info">
+                            <div class="token-name">${token.name} (${token.symbol})</div>
+                            <div class="token-mint">Mint: ${token.mint}</div>
+                            <div class="token-url">URL: ${pumpFunUrl}</div>
+                        </div>
+                        <div>
+                            <button class="button test-button" onclick="testSingleLink(${index})" style="padding: 0.5rem 1rem; margin: 0;">
+                                🔗 Test Link
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function testSingleLink(index) {
+            const token = testTokens[index];
+            if (!token) {
+                log(`❌ Token at index ${index} not found`, 'error');
+                return;
+            }
+
+            log(`🔗 Testing link for ${token.name}...`, 'info');
+            
+            try {
+                // Validate mint address
+                const cleanMint = token.mint.trim();
+                
+                if (!cleanMint) {
+                    throw new Error('Empty mint address');
+                }
+
+                // Generate URL
+                const pumpFunUrl = `https://pump.fun/${cleanMint}`;
+                
+                // Validate URL
+                const url = new URL(pumpFunUrl);
+                if (url.hostname !== 'pump.fun') {
+                    throw new Error('Invalid hostname');
+                }
+
+                log(`  📛 Name: ${token.name}`, 'info');
+                log(`  🏷️ Symbol: ${token.symbol}`, 'info');
+                log(`  🔑 Mint: ${cleanMint}`, 'info');
+                log(`  📍 URL: ${pumpFunUrl}`, 'info');
+                
+                // Test opening the link
+                const newWindow = window.open(pumpFunUrl, '_blank', 'noopener,noreferrer');
+                
+                if (newWindow) {
+                    log(`✅ Successfully opened ${token.name} on PumpFun`, 'success');
+                } else {
+                    log(`⚠️ Popup blocked for ${token.name}, trying fallback...`, 'warning');
+                    
+                    // Fallback method
+                    const link = document.createElement('a');
+                    link.href = pumpFunUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    log(`✅ Opened ${token.name} using fallback method`, 'success');
+                }
+                
+            } catch (error) {
+                log(`❌ Link test failed for ${token.name}: ${error.message}`, 'error');
+            }
+        }
+
+        function testAllLinks() {
+            if (testTokens.length === 0) {
+                log('⚠️ No test tokens available. Generate test tokens first.', 'warning');
+                return;
+            }
+
+            log('🔗 Testing all token links...', 'info');
+            
+            testTokens.forEach((token, index) => {
+                setTimeout(() => {
+                    testSingleLink(index);
+                }, index * 1000); // Stagger the tests by 1 second each
+            });
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            log('📝 Log cleared', 'info');
+        }
+
+        // Utility functions for testing
+        function validateMintAddress(mint) {
+            if (!mint || typeof mint !== 'string') {
+                return false;
+            }
+            
+            const cleaned = mint.trim();
+            return /^[A-Za-z0-9]{32,44}$/.test(cleaned);
+        }
+
+        function generatePumpFunUrl(mint) {
+            if (!validateMintAddress(mint)) {
+                throw new Error('Invalid mint address');
+            }
+            
+            return `https://pump.fun/${mint.trim()}`;
+        }
+
+        // Test the utility functions
+        function testUtilityFunctions() {
+            log('🧪 Testing utility functions...', 'info');
+            
+            // Test valid mint addresses
+            const validMints = [
+                'So11111111111111111111111111111111111111112',
+                'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+            ];
+            
+            validMints.forEach(mint => {
+                const isValid = validateMintAddress(mint);
+                const url = isValid ? generatePumpFunUrl(mint) : 'Invalid';
+                log(`  ✅ ${mint}: ${isValid ? 'Valid' : 'Invalid'} -> ${url}`, isValid ? 'success' : 'error');
+            });
+            
+            // Test invalid mint addresses
+            const invalidMints = ['', 'short', 'toolongmintaddressthatexceedsthelimit123456789012345678901234567890'];
+            
+            invalidMints.forEach(mint => {
+                const isValid = validateMintAddress(mint);
+                log(`  ❌ "${mint}": ${isValid ? 'Valid' : 'Invalid'}`, isValid ? 'error' : 'success');
+            });
+            
+            log('✅ Utility function tests completed', 'success');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🔗 Token Link Test Page Loaded', 'success');
+            log('🎯 Click "Generate Test Tokens" to start testing', 'info');
+            
+            // Add utility test button
+            const testSection = document.querySelector('.test-section');
+            const utilityButton = document.createElement('button');
+            utilityButton.className = 'button test-button';
+            utilityButton.textContent = '🧪 Test Utilities';
+            utilityButton.onclick = testUtilityFunctions;
+            testSection.appendChild(utilityButton);
+        });
+    </script>
+</body>
+</html>

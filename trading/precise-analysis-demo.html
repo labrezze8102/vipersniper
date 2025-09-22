@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Precise Token Analysis - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .demo-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .token-analysis {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #374151;
+            transition: all 0.3s ease;
+        }
+        .token-analysis:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+        }
+        .success-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+        .success-circle::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(var(--color) var(--percentage), #374151 var(--percentage));
+        }
+        .success-circle .inner {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #1f2937;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        .metric-item {
+            text-align: center;
+            padding: 0.5rem;
+            background: rgba(31, 41, 55, 0.6);
+            border-radius: 6px;
+            border: 1px solid #374151;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+        .feature-list li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .feature-list li::before {
+            content: '✅';
+            font-size: 1rem;
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            border: 1px solid #374151;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        .weight-bar {
+            width: 100%;
+            height: 8px;
+            background: #374151;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        .weight-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: width 0.3s ease;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Precise Token Analysis System</h1>
+            <p>Advanced success rate calculations based on comprehensive token metrics</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>📊 Analysis Framework</h2>
+            <p>Our token analyzer evaluates 7 key metrics with weighted importance to calculate precise success rates:</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+                <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #10b981; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-tint"></i> Liquidity Score (25%)
+                    </h4>
+                    <div class="weight-bar"><div class="weight-fill" style="width: 25%;"></div></div>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0;">Market depth, liquidity ratios, bonding curve progress</p>
+                </div>
+                
+                <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #3b82f6; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-chart-bar"></i> Volume Score (20%)
+                    </h4>
+                    <div class="weight-bar"><div class="weight-fill" style="width: 20%;"></div></div>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0;">Trading activity, volume ratios, recent momentum</p>
+                </div>
+                
+                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid #f59e0b; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #f59e0b; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-users"></i> Holder Score (15%)
+                    </h4>
+                    <div class="weight-bar"><div class="weight-fill" style="width: 15%;"></div></div>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0;">Holder count, distribution, adoption rate</p>
+                </div>
+                
+                <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid #8b5cf6; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #8b5cf6; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-shield-alt"></i> Contract Score (15%)
+                    </h4>
+                    <div class="weight-bar"><div class="weight-fill" style="width: 15%;"></div></div>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0;">Security verification, honeypot detection, tax analysis</p>
+                </div>
+                
+                <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid #22c55e; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #22c55e; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-dollar-sign"></i> Market Cap Score (10%)
+                    </h4>
+                    <div class="weight-bar"><div class="weight-fill" style="width: 10%;"></div></div>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0;">Capitalization stability, growth potential</p>
+                </div>
+                
+                <div style="background: rgba(168, 85, 247, 0.1); border: 1px solid #a855f7; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #a855f7; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-clock"></i> Age Score (10%)
+                    </h4>
+                    <div class="weight-bar"><div class="weight-fill" style="width: 10%;"></div></div>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0;">Token maturity, survival rate, timing optimization</p>
+                </div>
+                
+                <div style="background: rgba(236, 72, 153, 0.1); border: 1px solid #ec4899; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #ec4899; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-hashtag"></i> Social Score (5%)
+                    </h4>
+                    <div class="weight-bar"><div class="weight-fill" style="width: 5%;"></div></div>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0;">Website, social media presence, community</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎯 Example Token Analyses</h2>
+            <p>Here are examples of how different tokens would be analyzed:</p>
+            
+            <div class="analysis-grid">
+                <!-- Excellent Token -->
+                <div class="token-analysis">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <h3 style="color: #10b981; margin: 0 0 0.5rem 0;">Premium Token</h3>
+                        <div class="success-circle" style="--color: #10b981; --percentage: 92%;">
+                            <div class="inner">
+                                <div style="color: #10b981; font-weight: 700; font-size: 1.2rem;">92%</div>
+                            </div>
+                        </div>
+                        <div style="color: #10b981; font-weight: 700; text-transform: uppercase;">EXCELLENT</div>
+                        <div style="color: #3b82f6; font-size: 0.8rem; margin-top: 0.5rem;">STRONG_BUY</div>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div style="color: #10b981; font-weight: 700;">95%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Liquidity</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #10b981; font-weight: 700;">90%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Volume</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #10b981; font-weight: 700;">88%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Holders</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #10b981; font-weight: 700;">95%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Contract</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #10b981; font-weight: 700;">85%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Market Cap</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #10b981; font-weight: 700;">92%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Age</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #10b981; font-weight: 700;">100%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Social</div>
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list">
+                        <li>High liquidity depth ($500K+)</li>
+                        <li>Strong trading volume</li>
+                        <li>Verified contract</li>
+                        <li>Active community</li>
+                        <li>Optimal timing window</li>
+                    </ul>
+                </div>
+
+                <!-- Good Token -->
+                <div class="token-analysis">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <h3 style="color: #3b82f6; margin: 0 0 0.5rem 0;">Solid Token</h3>
+                        <div class="success-circle" style="--color: #3b82f6; --percentage: 74%;">
+                            <div class="inner">
+                                <div style="color: #3b82f6; font-weight: 700; font-size: 1.2rem;">74%</div>
+                            </div>
+                        </div>
+                        <div style="color: #3b82f6; font-weight: 700; text-transform: uppercase;">GOOD</div>
+                        <div style="color: #10b981; font-size: 0.8rem; margin-top: 0.5rem;">BUY</div>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div style="color: #3b82f6; font-weight: 700;">75%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Liquidity</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #3b82f6; font-weight: 700;">70%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Volume</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #3b82f6; font-weight: 700;">65%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Holders</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #3b82f6; font-weight: 700;">80%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Contract</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #3b82f6; font-weight: 700;">75%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Market Cap</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #3b82f6; font-weight: 700;">78%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Age</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #3b82f6; font-weight: 700;">75%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Social</div>
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list">
+                        <li>Good liquidity ($100K+)</li>
+                        <li>Decent trading activity</li>
+                        <li>Growing holder base</li>
+                        <li>Secure contract</li>
+                        <li>Social presence</li>
+                    </ul>
+                </div>
+
+                <!-- Average Token -->
+                <div class="token-analysis">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <h3 style="color: #f59e0b; margin: 0 0 0.5rem 0;">Mixed Token</h3>
+                        <div class="success-circle" style="--color: #f59e0b; --percentage: 52%;">
+                            <div class="inner">
+                                <div style="color: #f59e0b; font-weight: 700; font-size: 1.2rem;">52%</div>
+                            </div>
+                        </div>
+                        <div style="color: #f59e0b; font-weight: 700; text-transform: uppercase;">AVERAGE</div>
+                        <div style="color: #f59e0b; font-size: 0.8rem; margin-top: 0.5rem;">HOLD</div>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div style="color: #f59e0b; font-weight: 700;">45%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Liquidity</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #f59e0b; font-weight: 700;">50%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Volume</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #f59e0b; font-weight: 700;">40%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Holders</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #f59e0b; font-weight: 700;">60%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Contract</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #f59e0b; font-weight: 700;">55%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Market Cap</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #f59e0b; font-weight: 700;">48%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Age</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #f59e0b; font-weight: 700;">50%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Social</div>
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list">
+                        <li>Limited liquidity</li>
+                        <li>Moderate volume</li>
+                        <li>Small holder base</li>
+                        <li>Mixed signals</li>
+                        <li>Requires caution</li>
+                    </ul>
+                </div>
+
+                <!-- Poor Token -->
+                <div class="token-analysis">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <h3 style="color: #ef4444; margin: 0 0 0.5rem 0;">Risky Token</h3>
+                        <div class="success-circle" style="--color: #ef4444; --percentage: 28%;">
+                            <div class="inner">
+                                <div style="color: #ef4444; font-weight: 700; font-size: 1.2rem;">28%</div>
+                            </div>
+                        </div>
+                        <div style="color: #ef4444; font-weight: 700; text-transform: uppercase;">POOR</div>
+                        <div style="color: #ef4444; font-size: 0.8rem; margin-top: 0.5rem;">AVOID</div>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div style="color: #ef4444; font-weight: 700;">20%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Liquidity</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #ef4444; font-weight: 700;">15%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Volume</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #ef4444; font-weight: 700;">25%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Holders</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #ef4444; font-weight: 700;">30%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Contract</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #ef4444; font-weight: 700;">35%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Market Cap</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #ef4444; font-weight: 700;">40%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Age</div>
+                        </div>
+                        <div class="metric-item">
+                            <div style="color: #ef4444; font-weight: 700;">10%</div>
+                            <div style="color: #9ca3af; font-size: 0.7rem;">Social</div>
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list">
+                        <li>Very low liquidity</li>
+                        <li>Minimal trading</li>
+                        <li>Few holders</li>
+                        <li>Contract risks</li>
+                        <li>High risk factors</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔧 Technical Implementation</h2>
+            <div class="code-block">
+// Weighted success rate calculation
+const weights = {
+    liquidityScore: 0.25,    // 25% - Most important for trading
+    volumeScore: 0.20,       // 20% - Trading activity indicator
+    holderScore: 0.15,       // 15% - Community strength
+    contractScore: 0.15,     // 15% - Security and trust
+    marketCapScore: 0.10,    // 10% - Stability factor
+    ageScore: 0.10,         // 10% - Timing optimization
+    socialScore: 0.05       // 5% - Community presence
+};
+
+// Calculate final success rate
+let successRate = 0;
+for (const [metric, score] of Object.entries(scores)) {
+    successRate += score * weights[metric];
+}
+
+// Apply market conditions modifier (70-130% range)
+successRate = successRate * marketConditionsMultiplier;
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎯 Key Features</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #10b981; margin-top: 0;"><i class="fas fa-brain"></i> Intelligent Analysis</h4>
+                    <p style="font-size: 0.9rem;">Multi-factor analysis considering liquidity, volume, holders, security, and market conditions.</p>
+                </div>
+                
+                <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #3b82f6; margin-top: 0;"><i class="fas fa-clock"></i> Real-time Updates</h4>
+                    <p style="font-size: 0.9rem;">Success rates update in real-time as market conditions and token metrics change.</p>
+                </div>
+                
+                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid #f59e0b; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #f59e0b; margin-top: 0;"><i class="fas fa-shield-alt"></i> Risk Assessment</h4>
+                    <p style="font-size: 0.9rem;">Comprehensive risk factor identification and confidence scoring.</p>
+                </div>
+                
+                <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid #8b5cf6; border-radius: 8px; padding: 1rem;">
+                    <h4 style="color: #8b5cf6; margin-top: 0;"><i class="fas fa-chart-line"></i> Detailed Reports</h4>
+                    <p style="font-size: 0.9rem;">Click on any success rate to view detailed analysis with strengths, weaknesses, and outlook.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔗 Navigation</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button">
+                    🔙 Back to Main Dashboard
+                </a>
+                <a href="success-rate-demo.html" class="button" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    📈 Success Rate Demo
+                </a>
+                <a href="token-debug-test.html" class="button" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                    🔍 Debug Test Page
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the demo page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎯 Precise Analysis Demo initialized');
+            
+            // Add hover effects to analysis cards
+            const cards = document.querySelectorAll('.token-analysis');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-4px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

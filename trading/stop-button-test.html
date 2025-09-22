@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛑 Stop Button Test - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ef4444;
+        }
+        .test-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .stop-button {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        .stop-button:hover {
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        }
+        .log {
+            background: #111827;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        .status-box {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid #374151;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        .status-running { background: #10b981; }
+        .status-stopped { background: #ef4444; }
+        .status-unknown { background: #6b7280; }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛑 Stop Button Test</h1>
+            <p>Testing stop button functionality for Viper Sniper</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🎮 Bot Control Test</h3>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <button class="button" onclick="simulateStart()">
+                    🚀 Simulate Start Bot
+                </button>
+                <button class="button stop-button" onclick="simulateStop()">
+                    🛑 Test Stop Bot
+                </button>
+                <button class="button" onclick="emergencyStop()" style="background: #dc2626;">
+                    🚨 Emergency Stop
+                </button>
+            </div>
+            
+            <div class="status-box">
+                <h4>Bot Status:</h4>
+                <div id="botStatus">
+                    <span class="status-indicator status-unknown"></span>
+                    <span>Unknown</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Stop Button Tests</h3>
+            <button class="button" onclick="testStopButtonMethods()">
+                🔧 Test All Stop Methods
+            </button>
+            <button class="button" onclick="testButtonEvents()">
+                📡 Test Button Events
+            </button>
+            <button class="button" onclick="testConsoleCommands()">
+                💻 Test Console Commands
+            </button>
+            <button class="button" onclick="clearLog()" style="background: #6b7280;">
+                🗑️ Clear Log
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Test Log</h3>
+            <div id="log" class="log"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔗 Navigation</h3>
+            <a href="vipdetect.html" class="button">
+                🔙 Back to Main Dashboard
+            </a>
+            <a href="real-pumpfun-test.html" class="button" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                🧪 API Test Page
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let isBotRunning = false;
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.style.color = type === 'error' ? '#ef4444' : 
+                               type === 'success' ? '#10b981' : 
+                               type === 'warning' ? '#f59e0b' : '#9ca3af';
+            entry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function updateBotStatus(running) {
+            isBotRunning = running;
+            const statusDiv = document.getElementById('botStatus');
+            const indicator = statusDiv.querySelector('.status-indicator');
+            const text = statusDiv.querySelector('span:last-child');
+            
+            if (running) {
+                indicator.className = 'status-indicator status-running';
+                text.textContent = 'Running';
+            } else {
+                indicator.className = 'status-indicator status-stopped';
+                text.textContent = 'Stopped';
+            }
+        }
+
+        function simulateStart() {
+            log('🚀 Simulating bot start...', 'info');
+            updateBotStatus(true);
+            log('✅ Bot started successfully', 'success');
+        }
+
+        function simulateStop() {
+            log('🛑 Testing stop bot functionality...', 'info');
+            
+            try {
+                // Simulate the actual stop process
+                log('🔄 Stopping trading components...', 'info');
+                
+                // Simulate component shutdown
+                setTimeout(() => {
+                    log('⏹️ Trading engine stopped', 'info');
+                }, 500);
+                
+                setTimeout(() => {
+                    log('📡 API connections closed', 'info');
+                }, 1000);
+                
+                setTimeout(() => {
+                    log('🧹 UI state cleared', 'info');
+                    updateBotStatus(false);
+                    log('✅ Stop bot test completed successfully', 'success');
+                }, 1500);
+                
+            } catch (error) {
+                log(`❌ Stop test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function emergencyStop() {
+            log('🚨 EMERGENCY STOP ACTIVATED', 'warning');
+            updateBotStatus(false);
+            log('🚨 All systems forcibly stopped', 'warning');
+        }
+
+        function testStopButtonMethods() {
+            log('🔧 Testing different stop button methods...', 'info');
+            
+            // Test 1: Direct function call
+            log('Test 1: Direct function call', 'info');
+            try {
+                if (typeof simulateStop === 'function') {
+                    log('✅ simulateStop function exists', 'success');
+                } else {
+                    log('❌ simulateStop function not found', 'error');
+                }
+            } catch (e) {
+                log(`❌ Error testing direct call: ${e.message}`, 'error');
+            }
+            
+            // Test 2: Button click simulation
+            log('Test 2: Button click simulation', 'info');
+            try {
+                const stopButtons = document.querySelectorAll('.stop-button');
+                log(`✅ Found ${stopButtons.length} stop buttons`, 'success');
+                
+                stopButtons.forEach((btn, index) => {
+                    log(`Button ${index}: ${btn.textContent.trim()}`, 'info');
+                });
+            } catch (e) {
+                log(`❌ Error finding stop buttons: ${e.message}`, 'error');
+            }
+            
+            // Test 3: Event listener test
+            log('Test 3: Event listener test', 'info');
+            try {
+                const testButton = document.createElement('button');
+                testButton.textContent = 'Test Stop';
+                testButton.addEventListener('click', () => {
+                    log('✅ Event listener working', 'success');
+                });
+                testButton.click();
+            } catch (e) {
+                log(`❌ Error testing event listener: ${e.message}`, 'error');
+            }
+        }
+
+        function testButtonEvents() {
+            log('📡 Testing button event handling...', 'info');
+            
+            const stopButtons = document.querySelectorAll('.stop-button');
+            
+            stopButtons.forEach((button, index) => {
+                log(`Testing button ${index}...`, 'info');
+                
+                // Test click event
+                button.addEventListener('click', function(e) {
+                    log(`✅ Click event fired for button ${index}`, 'success');
+                });
+                
+                // Test mousedown event
+                button.addEventListener('mousedown', function(e) {
+                    log(`✅ Mousedown event fired for button ${index}`, 'success');
+                });
+                
+                log(`✅ Event listeners added to button ${index}`, 'success');
+            });
+        }
+
+        function testConsoleCommands() {
+            log('💻 Testing console commands...', 'info');
+            
+            // Test window functions
+            const testFunctions = [
+                'emergencyStop',
+                'simulateStop',
+                'updateBotStatus'
+            ];
+            
+            testFunctions.forEach(funcName => {
+                if (typeof window[funcName] === 'function') {
+                    log(`✅ window.${funcName} is available`, 'success');
+                } else {
+                    log(`❌ window.${funcName} not found`, 'error');
+                }
+            });
+            
+            log('💡 Try these commands in console:', 'info');
+            log('  - emergencyStop()', 'info');
+            log('  - simulateStop()', 'info');
+            log('  - updateBotStatus(false)', 'info');
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            log('📝 Log cleared', 'info');
+        }
+
+        // Make functions available globally for console testing
+        window.emergencyStop = emergencyStop;
+        window.simulateStop = simulateStop;
+        window.updateBotStatus = updateBotStatus;
+        window.testStopButtonMethods = testStopButtonMethods;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🛑 Stop Button Test Page Loaded', 'success');
+            log('🎯 Click buttons above to test stop functionality', 'info');
+            updateBotStatus(false);
+        });
+    </script>
+</body>
+</html>

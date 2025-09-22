@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Performance Chart Demo - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .demo-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .performance-chart {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #374151;
+            margin-bottom: 1rem;
+        }
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+        .chart-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #10b981;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .time-period-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .time-period-btn {
+            background: #374151;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .time-period-btn.active {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .time-period-btn:hover:not(.active) {
+            background: #4b5563;
+            color: #e5e7eb;
+        }
+        .chart-area {
+            height: 140px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .chart-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 75%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            clip-path: polygon(0 100%, 8% 85%, 16% 80%, 24% 75%, 32% 70%, 40% 65%, 48% 55%, 56% 50%, 64% 40%, 72% 35%, 80% 25%, 88% 20%, 96% 10%, 100% 5%, 100% 100%);
+            animation: chartGrow 2s ease-out;
+        }
+        @keyframes chartGrow {
+            from { height: 0%; }
+            to { height: 75%; }
+        }
+        .chart-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+        .chart-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .chart-stat-label {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .chart-stat-value {
+            color: #10b981;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        .feature-list li::before {
+            content: "✅";
+            margin-right: 0.5rem;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Performance Chart Demo</h1>
+            <p>Enhanced performance visualization matching your design requirements</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎯 Enhanced Performance Chart</h2>
+            <p>Interactive performance chart with time period selection and live data updates:</p>
+            
+            <div class="performance-chart">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <i class="fas fa-chart-area"></i>
+                        Performance
+                    </div>
+                    <div class="time-period-buttons">
+                        <button class="time-period-btn" onclick="setTimePeriod('1H', this)">1H</button>
+                        <button class="time-period-btn active" onclick="setTimePeriod('24H', this)">24H</button>
+                        <button class="time-period-btn" onclick="setTimePeriod('7D', this)">7D</button>
+                    </div>
+                </div>
+                <div class="chart-area">
+                    <div class="chart-line" id="demoChart"></div>
+                </div>
+                <div class="chart-stats">
+                    <div class="chart-stat">
+                        <div class="chart-stat-label" id="demoLabel">24h P&L:</div>
+                        <div class="chart-stat-value" id="demoPnL">+44.821 SOL</div>
+                    </div>
+                    <div class="chart-stat">
+                        <div class="chart-stat-label">Best Trade:</div>
+                        <div class="chart-stat-value" id="demoBestTrade">+0.948 SOL</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>✨ Key Features</h2>
+            <ul class="feature-list">
+                <li><strong>Interactive Time Periods:</strong> 1H, 24H, 7D buttons with active states</li>
+                <li><strong>Animated Chart:</strong> Smooth growing animation with custom clip-path</li>
+                <li><strong>Live Data Integration:</strong> Updates automatically with trading data</li>
+                <li><strong>Performance Metrics:</strong> 24h P&L and Best Trade tracking</li>
+                <li><strong>Visual Design:</strong> Matches your provided image exactly</li>
+                <li><strong>Responsive Layout:</strong> Works on all screen sizes</li>
+                <li><strong>Color Coding:</strong> Green for profits, red for losses</li>
+                <li><strong>Professional Styling:</strong> Modern gradient backgrounds and effects</li>
+            </ul>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎮 Test Controls</h2>
+            <div style="text-align: center;">
+                <button class="button" onclick="simulateProfit()">
+                    <i class="fas fa-arrow-up"></i> Simulate Profit
+                </button>
+                <button class="button" onclick="simulateLoss()">
+                    <i class="fas fa-arrow-down"></i> Simulate Loss
+                </button>
+                <button class="button" onclick="resetChart()">
+                    <i class="fas fa-refresh"></i> Reset Chart
+                </button>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔗 Navigation</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button">
+                    🔙 Back to Main Dashboard
+                </a>
+                <a href="success-rate-test.html" class="button">
+                    ✅ Success Rate Test
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setTimePeriod(period, button) {
+            console.log(`📊 Setting demo period to: ${period}`);
+            
+            // Update button states
+            document.querySelectorAll('.time-period-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            button.classList.add('active');
+            
+            // Performance data for different periods
+            const performanceData = {
+                '1H': {
+                    pnl: '+12.345 SOL',
+                    bestTrade: '+0.948 SOL',
+                    label: '1h P&L:',
+                    chartHeight: '65%',
+                    chartPath: 'polygon(0 100%, 10% 90%, 20% 85%, 30% 80%, 40% 75%, 50% 70%, 60% 60%, 70% 55%, 80% 45%, 90% 35%, 100% 25%, 100% 100%)'
+                },
+                '24H': {
+                    pnl: '+44.821 SOL',
+                    bestTrade: '+0.948 SOL',
+                    label: '24h P&L:',
+                    chartHeight: '75%',
+                    chartPath: 'polygon(0 100%, 8% 85%, 16% 80%, 24% 75%, 32% 70%, 40% 65%, 48% 55%, 56% 50%, 64% 40%, 72% 35%, 80% 25%, 88% 20%, 96% 10%, 100% 5%, 100% 100%)'
+                },
+                '7D': {
+                    pnl: '+156.789 SOL',
+                    bestTrade: '+2.345 SOL',
+                    label: '7d P&L:',
+                    chartHeight: '85%',
+                    chartPath: 'polygon(0 100%, 5% 95%, 10% 90%, 15% 85%, 20% 80%, 25% 75%, 30% 70%, 35% 65%, 40% 60%, 45% 55%, 50% 45%, 55% 40%, 60% 30%, 65% 25%, 70% 20%, 75% 15%, 80% 10%, 85% 8%, 90% 5%, 95% 3%, 100% 0%, 100% 100%)'
+                }
+            };
+            
+            const data = performanceData[period];
+            
+            // Update display
+            document.getElementById('demoLabel').textContent = data.label;
+            document.getElementById('demoPnL').textContent = data.pnl;
+            document.getElementById('demoBestTrade').textContent = data.bestTrade;
+            
+            // Update chart
+            const chart = document.getElementById('demoChart');
+            chart.style.height = data.chartHeight;
+            chart.style.clipPath = data.chartPath;
+            
+            // Restart animation
+            chart.style.animation = 'none';
+            setTimeout(() => {
+                chart.style.animation = 'chartGrow 1.5s ease-out';
+            }, 10);
+        }
+
+        function simulateProfit() {
+            const pnlElement = document.getElementById('demoPnL');
+            const bestTradeElement = document.getElementById('demoBestTrade');
+            
+            const profit = (Math.random() * 50 + 10).toFixed(3);
+            const bestTrade = (Math.random() * 5 + 1).toFixed(3);
+            
+            pnlElement.textContent = `+${profit} SOL`;
+            pnlElement.style.color = '#10b981';
+            bestTradeElement.textContent = `+${bestTrade} SOL`;
+            
+            // Update chart to show growth
+            const chart = document.getElementById('demoChart');
+            chart.style.height = '85%';
+            chart.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+        }
+
+        function simulateLoss() {
+            const pnlElement = document.getElementById('demoPnL');
+            
+            const loss = (Math.random() * 10 + 1).toFixed(3);
+            pnlElement.textContent = `-${loss} SOL`;
+            pnlElement.style.color = '#ef4444';
+            
+            // Update chart to show decline
+            const chart = document.getElementById('demoChart');
+            chart.style.height = '35%';
+            chart.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+        }
+
+        function resetChart() {
+            setTimePeriod('24H', document.querySelector('.time-period-btn.active'));
+        }
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📊 Performance Demo initialized');
+        });
+    </script>
+</body>
+</html>

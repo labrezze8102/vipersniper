@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Token System Debug - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ef4444;
+        }
+        .debug-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .button {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        }
+        .button.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        .button.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        .button.info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        .debug-output {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .status-card {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #374151;
+            text-align: center;
+        }
+        .status-card.good {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .status-card.bad {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .status-card.warning {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .test-table {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid #374151;
+        }
+        #debugTableBody {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: rgba(31, 41, 55, 0.6);
+            border-radius: 6px;
+            border: 1px solid #4b5563;
+        }
+        .token-row {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 0.75rem;
+            display: grid;
+            grid-template-columns: 3fr 1.2fr 1.2fr 1fr 1fr 1.2fr;
+            gap: 0.5rem;
+            align-items: center;
+            min-height: 60px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Token System Debug</h1>
+            <p>Comprehensive debugging tools to identify token system issues</p>
+        </div>
+
+        <div class="debug-section">
+            <h2>🔍 System Status Check</h2>
+            <div class="status-grid" id="statusGrid">
+                <!-- Status cards will be populated by JavaScript -->
+            </div>
+            <div style="text-align: center; margin: 1rem 0;">
+                <button class="button info" onclick="checkSystemStatus()">
+                    <i class="fas fa-sync"></i> Refresh Status
+                </button>
+            </div>
+        </div>
+
+        <div class="debug-section">
+            <h2>🧪 Token Addition Tests</h2>
+            <p>Test different methods of adding tokens to identify the issue:</p>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;">
+                <button class="button success" onclick="testDirectTableAdd()">
+                    <i class="fas fa-plus"></i> Direct Table Add
+                </button>
+                <button class="button warning" onclick="testBasicTokenAdd()">
+                    <i class="fas fa-cog"></i> Basic Token Add
+                </button>
+                <button class="button" onclick="testComplexTokenAdd()">
+                    <i class="fas fa-rocket"></i> Complex Token Add
+                </button>
+                <button class="button info" onclick="testMainDashboardAdd()">
+                    <i class="fas fa-external-link-alt"></i> Main Dashboard Add
+                </button>
+            </div>
+
+            <div class="test-table">
+                <h4>Debug Token Table</h4>
+                <div style="display: grid; grid-template-columns: 3fr 1.2fr 1.2fr 1fr 1fr 1.2fr; gap: 0.5rem; padding: 0.5rem; background: rgba(55, 65, 81, 0.6); border-radius: 6px; margin-bottom: 1rem; font-weight: 600; color: #e5e7eb;">
+                    <div>Token Details</div>
+                    <div style="text-align: center;">Status</div>
+                    <div style="text-align: center;">Time</div>
+                    <div style="text-align: center;">Position</div>
+                    <div style="text-align: center;">P&L</div>
+                    <div style="text-align: center;">Success Rate</div>
+                </div>
+                <div id="debugTableBody">
+                    <div style="display: flex; align-items: center; justify-content: center; height: 150px; color: #9ca3af;">
+                        <div style="text-align: center;">
+                            <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                            <div>No tokens added yet</div>
+                            <div style="font-size: 0.8rem; margin-top: 0.5rem;">Use buttons above to test</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="debug-section">
+            <h2>📊 Debug Output</h2>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <button class="button info" onclick="clearDebugLog()">
+                    <i class="fas fa-trash"></i> Clear Log
+                </button>
+                <button class="button warning" onclick="exportDebugLog()">
+                    <i class="fas fa-download"></i> Export Log
+                </button>
+            </div>
+            <div class="debug-output" id="debugOutput">
+                <div style="color: #ef4444;">🔧 Debug output will appear here...</div>
+            </div>
+        </div>
+
+        <div class="debug-section">
+            <h2>🔗 Navigation & Actions</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button success">
+                    🔙 Back to Main Dashboard
+                </a>
+                <a href="token-debug-test.html" class="button info">
+                    🔍 Token Debug Test
+                </a>
+                <button class="button warning" onclick="openMainDashboardConsole()">
+                    🖥️ Open Main Console
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let debugLog = [];
+        let testCounter = 0;
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            debugLog.push(logEntry);
+            
+            const output = document.getElementById('debugOutput');
+            const color = type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : type === 'warning' ? '#f59e0b' : '#e5e7eb';
+            output.innerHTML += `<div style="color: ${color};">${logEntry}</div>`;
+            output.scrollTop = output.scrollHeight;
+            
+            console.log(logEntry);
+        }
+
+        function clearDebugLog() {
+            debugLog = [];
+            document.getElementById('debugOutput').innerHTML = '<div style="color: #ef4444;">🔧 Debug log cleared...</div>';
+        }
+
+        function exportDebugLog() {
+            const logText = debugLog.join('\n');
+            const blob = new Blob([logText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `token-debug-log-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            log('Debug log exported', 'success');
+        }
+
+        function checkSystemStatus() {
+            log('🔍 Checking system status...', 'info');
+            
+            const statusGrid = document.getElementById('statusGrid');
+            const checks = [
+                {
+                    name: 'Table Body Element',
+                    check: () => !!document.getElementById('tableBody'),
+                    details: () => `Found: ${!!document.getElementById('tableBody')}`
+                },
+                {
+                    name: 'Debug Table Body',
+                    check: () => !!document.getElementById('debugTableBody'),
+                    details: () => `Found: ${!!document.getElementById('debugTableBody')}`
+                },
+                {
+                    name: 'Main Dashboard Available',
+                    check: () => window.parent !== window || window.opener,
+                    details: () => 'Can access main dashboard functions'
+                },
+                {
+                    name: 'Console Access',
+                    check: () => typeof console !== 'undefined',
+                    details: () => 'Console logging available'
+                }
+            ];
+
+            statusGrid.innerHTML = checks.map(check => {
+                const status = check.check();
+                const cardClass = status ? 'good' : 'bad';
+                const icon = status ? 'fas fa-check-circle' : 'fas fa-times-circle';
+                const color = status ? '#10b981' : '#ef4444';
+                
+                return `
+                    <div class="status-card ${cardClass}">
+                        <div style="color: ${color}; font-size: 2rem; margin-bottom: 0.5rem;">
+                            <i class="${icon}"></i>
+                        </div>
+                        <h4 style="margin: 0.5rem 0; color: ${color};">${check.name}</h4>
+                        <p style="margin: 0; font-size: 0.8rem; color: #9ca3af;">${check.details()}</p>
+                    </div>
+                `;
+            }).join('');
+
+            log('✅ System status check complete', 'success');
+        }
+
+        function testDirectTableAdd() {
+            log('🧪 Testing direct table addition...', 'info');
+            
+            const tableBody = document.getElementById('debugTableBody');
+            if (!tableBody) {
+                log('❌ Debug table body not found!', 'error');
+                return;
+            }
+
+            // Clear existing content
+            tableBody.innerHTML = '';
+
+            const token = {
+                name: `Direct Test ${++testCounter}`,
+                symbol: 'DIRECT',
+                time: new Date().toLocaleTimeString()
+            };
+
+            const row = document.createElement('div');
+            row.className = 'token-row';
+            row.innerHTML = `
+                <div style="color: white; font-weight: 700;">${token.name} (${token.symbol})</div>
+                <div style="color: #10b981; text-align: center;">ADDED</div>
+                <div style="color: #3b82f6; text-align: center;">${token.time}</div>
+                <div style="color: #9ca3af; text-align: center;">0.00 SOL</div>
+                <div style="color: #9ca3af; text-align: center;">0.00%</div>
+                <div style="color: #10b981; text-align: center; font-weight: 700;">100%</div>
+            `;
+
+            tableBody.appendChild(row);
+            log(`✅ Direct token added: ${token.name}`, 'success');
+        }
+
+        function testBasicTokenAdd() {
+            log('🧪 Testing basic token addition...', 'info');
+            
+            if (typeof window.testBasicTokenAdd === 'function') {
+                try {
+                    window.testBasicTokenAdd();
+                    log('✅ Basic token add function called', 'success');
+                } catch (error) {
+                    log(`❌ Basic token add failed: ${error.message}`, 'error');
+                }
+            } else {
+                log('❌ Basic token add function not available', 'error');
+            }
+        }
+
+        function testComplexTokenAdd() {
+            log('🧪 Testing complex token addition...', 'info');
+            
+            if (typeof window.addTestToken === 'function') {
+                try {
+                    window.addTestToken();
+                    log('✅ Complex token add function called', 'success');
+                } catch (error) {
+                    log(`❌ Complex token add failed: ${error.message}`, 'error');
+                }
+            } else {
+                log('❌ Complex token add function not available', 'error');
+            }
+        }
+
+        function testMainDashboardAdd() {
+            log('🧪 Testing main dashboard token addition...', 'info');
+            
+            try {
+                // Try to access main dashboard functions
+                if (window.opener && window.opener.addTestToken) {
+                    window.opener.addTestToken();
+                    log('✅ Main dashboard token add called via opener', 'success');
+                } else if (window.parent && window.parent.addTestToken) {
+                    window.parent.addTestToken();
+                    log('✅ Main dashboard token add called via parent', 'success');
+                } else {
+                    log('❌ Cannot access main dashboard functions', 'error');
+                }
+            } catch (error) {
+                log(`❌ Main dashboard access failed: ${error.message}`, 'error');
+            }
+        }
+
+        function openMainDashboardConsole() {
+            log('🖥️ Opening main dashboard for console access...', 'info');
+            window.open('vipdetect.html', '_blank');
+        }
+
+        // Initialize the debug page
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🔧 Token System Debug initialized', 'success');
+            checkSystemStatus();
+            
+            // Check if we can access main dashboard functions
+            if (window.opener || window.parent !== window) {
+                log('🔗 Main dashboard access detected', 'info');
+            } else {
+                log('⚠️ No main dashboard access - functions may be limited', 'warning');
+            }
+        });
+    </script>
+</body>
+</html>

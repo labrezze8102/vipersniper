@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Trading - Diagnostic Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        .test-section {
+            background: #374151;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.2s;
+        }
+        .button:hover {
+            background: #059669;
+        }
+        .button:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+        }
+        .stop-button {
+            background: #ef4444;
+        }
+        .stop-button:hover {
+            background: #dc2626;
+        }
+        .log {
+            background: #111827;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .token-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .token-table th,
+        .token-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+        }
+        .token-table th {
+            background: #374151;
+            color: #9ca3af;
+        }
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-analyzing { background: #f59e0b; }
+        .status-bought { background: #3b82f6; }
+        .status-sold { background: #10b981; }
+        .status-skipped { background: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐍 Start Trading - Diagnostic Test</h1>
+        
+        <div class="test-section">
+            <h3>🎮 Control Panel</h3>
+            <button id="startBtn" class="button" onclick="testStart()">
+                🚀 Start Trading
+            </button>
+            <button id="stopBtn" class="button stop-button" onclick="testStop()" disabled>
+                🛑 Stop Trading
+            </button>
+            <button class="button" onclick="addTestToken()" style="background: #6366f1;">
+                ➕ Add Test Token
+            </button>
+            <button class="button" onclick="clearLog()" style="background: #6b7280;">
+                🗑️ Clear Log
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Status</h3>
+            <p>Bot Status: <span id="botStatus">STOPPED</span></p>
+            <p>Connection: <span id="connectionStatus">READY</span></p>
+            <p>Tokens Detected: <span id="tokenCount">0</span></p>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Activity Log</h3>
+            <div id="log" class="log"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Token Monitoring</h3>
+            <table class="token-table">
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                        <th>P&L</th>
+                    </tr>
+                </thead>
+                <tbody id="tokenTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #6b7280; padding: 2rem;">
+                            Waiting for tokens...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let botRunning = false;
+        let tokenCount = 0;
+        let demoInterval = null;
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.style.color = type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : '#9ca3af';
+            entry.textContent = `[${timestamp}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function updateStatus() {
+            document.getElementById('botStatus').textContent = botRunning ? 'RUNNING' : 'STOPPED';
+            document.getElementById('botStatus').style.color = botRunning ? '#10b981' : '#ef4444';
+            
+            document.getElementById('connectionStatus').textContent = botRunning ? 'CONNECTED' : 'READY';
+            document.getElementById('connectionStatus').style.color = botRunning ? '#10b981' : '#6366f1';
+            
+            document.getElementById('tokenCount').textContent = tokenCount;
+            
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            startBtn.disabled = botRunning;
+            stopBtn.disabled = !botRunning;
+            
+            if (botRunning) {
+                startBtn.innerHTML = '🔄 Running...';
+                stopBtn.innerHTML = '🛑 Stop Trading';
+            } else {
+                startBtn.innerHTML = '🚀 Start Trading';
+                stopBtn.innerHTML = '🛑 Stop Trading';
+            }
+        }
+
+        async function testStart() {
+            log('🚀 Start Trading button clicked', 'info');
+            
+            if (botRunning) {
+                log('⚠️ Bot is already running', 'error');
+                return;
+            }
+            
+            try {
+                botRunning = true;
+                updateStatus();
+                
+                log('📦 Initializing trading components...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                log('📡 Connecting to PumpFun API...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                log('🎯 Starting token monitoring...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                log('✅ Trading bot started successfully!', 'success');
+                
+                // Start demo token generation
+                startDemoTokens();
+                
+            } catch (error) {
+                log(`❌ Error starting bot: ${error.message}`, 'error');
+                botRunning = false;
+                updateStatus();
+            }
+        }
+
+        async function testStop() {
+            log('🛑 Stop Trading button clicked', 'info');
+            
+            if (!botRunning) {
+                log('⚠️ Bot is not running', 'error');
+                return;
+            }
+            
+            try {
+                log('⏹️ Stopping trading bot...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                botRunning = false;
+                updateStatus();
+                
+                // Stop demo token generation
+                if (demoInterval) {
+                    clearInterval(demoInterval);
+                    demoInterval = null;
+                }
+                
+                log('✅ Trading bot stopped successfully!', 'success');
+                
+            } catch (error) {
+                log(`❌ Error stopping bot: ${error.message}`, 'error');
+                botRunning = false;
+                updateStatus();
+            }
+        }
+
+        function startDemoTokens() {
+            const tokens = [
+                { name: 'Moon Rocket', symbol: 'MOON' },
+                { name: 'Diamond Hands', symbol: 'DIAM' },
+                { name: 'Ape Strong', symbol: 'APE' },
+                { name: 'HODL Coin', symbol: 'HODL' },
+                { name: 'Pump Master', symbol: 'PUMP' }
+            ];
+            
+            let tokenIndex = 0;
+            
+            const generateToken = () => {
+                if (!botRunning) return;
+                
+                const token = tokens[tokenIndex % tokens.length];
+                tokenIndex++;
+                tokenCount++;
+                
+                addTokenToTable(token, 'ANALYZING');
+                log(`🎭 Generated token: ${token.name}`, 'info');
+                
+                // Simulate token progression
+                setTimeout(() => {
+                    const statuses = ['BOUGHT', 'SKIPPED'];
+                    const status = statuses[Math.floor(Math.random() * statuses.length)];
+                    updateTokenStatus(token, status);
+                }, 3000);
+            };
+            
+            // Generate first token immediately
+            setTimeout(generateToken, 2000);
+            
+            // Then generate tokens every 8-12 seconds
+            demoInterval = setInterval(generateToken, Math.random() * 4000 + 8000);
+        }
+
+        function addTokenToTable(token, status) {
+            const tableBody = document.getElementById('tokenTableBody');
+            
+            // Clear "waiting" message if present
+            if (tableBody.children.length === 1 && tableBody.children[0].children.length === 1) {
+                tableBody.innerHTML = '';
+            }
+            
+            const row = document.createElement('tr');
+            row.id = `token-${token.symbol}`;
+            row.innerHTML = `
+                <td>
+                    <div style="font-weight: 600;">${token.name}</div>
+                    <div style="font-size: 0.75rem; color: #9ca3af;">${token.symbol}</div>
+                </td>
+                <td style="color: #9ca3af;">${new Date().toLocaleTimeString()}</td>
+                <td>
+                    <span class="status-badge status-${status.toLowerCase()}">${status}</span>
+                </td>
+                <td class="amount-cell" style="color: #9ca3af;">Analyzing...</td>
+                <td class="pnl-cell" style="color: #9ca3af;">0.000 SOL</td>
+            `;
+            
+            tableBody.insertBefore(row, tableBody.firstChild);
+            
+            // Limit to 10 rows
+            if (tableBody.children.length > 10) {
+                tableBody.removeChild(tableBody.lastChild);
+            }
+            
+            updateStatus();
+        }
+
+        function updateTokenStatus(token, status) {
+            const row = document.getElementById(`token-${token.symbol}`);
+            if (!row) return;
+            
+            const statusBadge = row.querySelector('.status-badge');
+            const amountCell = row.querySelector('.amount-cell');
+            const pnlCell = row.querySelector('.pnl-cell');
+            
+            statusBadge.textContent = status;
+            statusBadge.className = `status-badge status-${status.toLowerCase()}`;
+            
+            if (status === 'BOUGHT') {
+                const amount = (Math.random() * 0.5 + 0.1).toFixed(3);
+                const pnl = (Math.random() - 0.5) * 0.1;
+                
+                amountCell.textContent = `${amount} SOL`;
+                amountCell.style.color = '#10b981';
+                
+                pnlCell.textContent = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(4)} SOL`;
+                pnlCell.style.color = pnl >= 0 ? '#10b981' : '#ef4444';
+            } else {
+                amountCell.textContent = 'Skipped';
+                amountCell.style.color = '#6b7280';
+                
+                pnlCell.textContent = '0.000 SOL';
+                pnlCell.style.color = '#6b7280';
+            }
+            
+            log(`🔄 Token ${token.name} status: ${status}`, 'info');
+        }
+
+        function addTestToken() {
+            const testToken = {
+                name: 'Test Token',
+                symbol: 'TEST' + Math.floor(Math.random() * 1000)
+            };
+            
+            addTokenToTable(testToken, 'ANALYZING');
+            log(`➕ Added test token: ${testToken.name}`, 'info');
+            
+            setTimeout(() => {
+                updateTokenStatus(testToken, 'BOUGHT');
+            }, 2000);
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            log('📝 Log cleared', 'info');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Start Trading Test Page Loaded', 'success');
+            updateStatus();
+        });
+    </script>
+</body>
+</html>

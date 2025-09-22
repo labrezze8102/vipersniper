@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Trading Stats Demo - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .demo-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Trading Stats Styles */
+        .trading-stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stats-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+        .stats-period {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .stats-period:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e7eb;
+        }
+
+        .period-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            min-width: 120px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+        }
+
+        .period-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .period-option {
+            padding: 0.5rem 0.75rem;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.875rem;
+        }
+
+        .period-option:last-child {
+            border-bottom: none;
+        }
+
+        .period-option:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .period-option.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            font-weight: 600;
+        }
+        .trading-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        .stat-card {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card:hover {
+            background: rgba(17, 24, 39, 0.8);
+            border-color: rgba(16, 185, 129, 0.3);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #10b981, #059669);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        .stat-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+        .stat-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .stat-number {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #e5e7eb;
+            line-height: 1.2;
+            margin-bottom: 0.125rem;
+        }
+        .stat-label {
+            font-size: 0.65rem;
+            color: #9ca3af;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .stat-card:nth-child(3) .stat-icon {
+            background: rgba(245, 158, 11, 0.1);
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .before-after {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #374151;
+        }
+        .before-after.before {
+            border-color: #ef4444;
+        }
+        .before-after.after {
+            border-color: #10b981;
+        }
+        .before-after h4 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        .before-after.before h4 {
+            color: #ef4444;
+        }
+        .before-after.after h4 {
+            color: #10b981;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Trading Stats Demo</h1>
+            <p>Showcasing the new trading statistics design matching your reference image</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎯 New Trading Stats Design</h2>
+            <p>The trading stats now feature a clean 2x2 grid layout with modern card design, exactly matching your reference image.</p>
+
+            <!-- Live Trading Stats Demo -->
+            <div class="trading-stats-header">
+                <div class="stats-title">
+                    <i class="fas fa-chart-bar" style="color: #10b981; margin-right: 0.5rem;"></i>
+                    Trading Stats
+                </div>
+                <div class="stats-period" id="statsPeriodSelector" style="position: relative;">
+                    <span id="selectedPeriod">24 Hours</span>
+                    <i class="fas fa-chevron-down" style="margin-left: 0.5rem; font-size: 0.75rem;" id="periodChevron"></i>
+                    <div class="period-dropdown" id="periodDropdown">
+                        <div class="period-option" data-period="1h">1 Hour</div>
+                        <div class="period-option" data-period="12h">12 Hours</div>
+                        <div class="period-option active" data-period="24h">24 Hours</div>
+                        <div class="period-option" data-period="7d">7 Days</div>
+                        <div class="period-option" data-period="1m">1 Month</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="trading-stats-grid">
+                <!-- Total Trades -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exchange-alt" style="color: #10b981;"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">1266</div>
+                        <div class="stat-label">Total Trades</div>
+                    </div>
+                </div>
+
+                <!-- Successful Trades -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">950</div>
+                        <div class="stat-label">Successful</div>
+                    </div>
+                </div>
+
+                <!-- Win Rate -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-percentage" style="color: #f59e0b;"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">75%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                </div>
+
+                <!-- Total Profit -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-coins" style="color: #10b981;"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">123.765</div>
+                        <div class="stat-label">
+                            <span style="color: #10b981; font-weight: 600;">SOL</span>
+                            <div style="font-size: 0.7rem; color: #9ca3af; margin-top: 2px;">Total Profit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔄 Before vs After Comparison</h2>
+            <div class="comparison-grid">
+                <div class="before-after before">
+                    <h4>❌ Before: Old Stats Layout</h4>
+                    <ul style="color: #d1d5db; margin: 0; padding-left: 1rem;">
+                        <li>Vertical list layout</li>
+                        <li>Small icons and numbers</li>
+                        <li>Less visual hierarchy</li>
+                        <li>Basic styling</li>
+                        <li>Limited information density</li>
+                        <li>No hover effects</li>
+                    </ul>
+                </div>
+
+                <div class="before-after after">
+                    <h4>✅ After: Compact Card Design</h4>
+                    <ul style="color: #d1d5db; margin: 0; padding-left: 1rem;">
+                        <li>2x2 grid layout</li>
+                        <li>Small, clean icons and numbers</li>
+                        <li>Compact visual hierarchy</li>
+                        <li>Modern card styling</li>
+                        <li>Efficient space usage</li>
+                        <li>Interactive hover effects</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>✨ Key Features</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin: 1rem 0;">
+                <div style="background: rgba(17, 24, 39, 0.8); border-radius: 8px; padding: 1rem; border: 1px solid #374151;">
+                    <h4 style="color: #10b981; margin-bottom: 0.5rem;">📊 2x2 Grid Layout</h4>
+                    <p style="color: #d1d5db; margin: 0; font-size: 0.9rem;">Efficient use of space with a clean 2x2 grid that displays all key metrics at a glance</p>
+                </div>
+                <div style="background: rgba(17, 24, 39, 0.8); border-radius: 8px; padding: 1rem; border: 1px solid #374151;">
+                    <h4 style="color: #10b981; margin-bottom: 0.5rem;">🎨 Compact Card Design</h4>
+                    <p style="color: #d1d5db; margin: 0; font-size: 0.9rem;">Each stat is presented in a compact card with small icons, numbers, and clean typography</p>
+                </div>
+                <div style="background: rgba(17, 24, 39, 0.8); border-radius: 8px; padding: 1rem; border: 1px solid #374151;">
+                    <h4 style="color: #10b981; margin-bottom: 0.5rem;">📈 Live Updates</h4>
+                    <p style="color: #d1d5db; margin: 0; font-size: 0.9rem;">Real-time updates with smooth transitions and dynamic color changes based on performance</p>
+                </div>
+                <div style="background: rgba(17, 24, 39, 0.8); border-radius: 8px; padding: 1rem; border: 1px solid #374151;">
+                    <h4 style="color: #10b981; margin-bottom: 0.5rem;">⚡ Interactive Dropdown</h4>
+                    <p style="color: #d1d5db; margin: 0; font-size: 0.9rem;">Functional period selector with 1 Hour, 12 Hours, 24 Hours, 7 Days, and 1 Month options</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔧 Technical Implementation</h2>
+            <div style="background: rgba(17, 24, 39, 0.8); border-radius: 8px; padding: 1rem; border: 1px solid #374151; margin: 1rem 0;">
+                <h4 style="color: #10b981; margin-bottom: 1rem;">Code Structure:</h4>
+                <pre style="color: #d1d5db; font-size: 0.85rem; margin: 0; overflow-x: auto;"><code>// Updated JavaScript functions:
+- updateStatisticsDisplay() - Uses new element IDs
+- updateLiveDataDisplay() - Real-time stat updates  
+- resetLiveDataDisplay() - Proper reset functionality
+
+// New CSS Grid Layout:
+.trading-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+// Modern Card Styling:
+.stat-card {
+    background: rgba(17, 24, 39, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.3s ease;
+}</code></pre>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔗 Navigation</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button">
+                    🔙 View Updated Dashboard
+                </a>
+                <a href="organized-columns-demo.html" class="button" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    📊 Organized Columns
+                </a>
+                <a href="enhanced-tokens-demo.html" class="button" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                    🚀 Enhanced Tokens
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📊 Trading Stats Demo Loaded');
+            console.log('✅ Showcasing new 2x2 grid trading stats design');
+
+            // Initialize period selector
+            initializePeriodSelector();
+
+            // Add some interactive demo functionality
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    console.log('📊 Stat card clicked:', card.querySelector('.stat-label').textContent);
+                });
+            });
+        });
+
+        /**
+         * Initialize period selector dropdown functionality
+         */
+        function initializePeriodSelector() {
+            const periodSelector = document.getElementById('statsPeriodSelector');
+            const periodDropdown = document.getElementById('periodDropdown');
+            const selectedPeriod = document.getElementById('selectedPeriod');
+            const periodChevron = document.getElementById('periodChevron');
+            const periodOptions = document.querySelectorAll('.period-option');
+
+            if (!periodSelector || !periodDropdown) {
+                console.log('⚠️ Period selector elements not found');
+                return;
+            }
+
+            // Toggle dropdown on click
+            periodSelector.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = periodDropdown.classList.contains('show');
+
+                if (isOpen) {
+                    closePeriodDropdown();
+                } else {
+                    openPeriodDropdown();
+                }
+            });
+
+            // Handle period option selection
+            periodOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation();
+
+                    const period = this.dataset.period;
+                    const periodText = this.textContent;
+
+                    // Update active state
+                    periodOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Update selected period display
+                    selectedPeriod.textContent = periodText;
+
+                    // Close dropdown
+                    closePeriodDropdown();
+
+                    // Update stats for selected period
+                    updateStatsForPeriod(period);
+
+                    console.log(`📅 Period changed to: ${periodText} (${period})`);
+                });
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                closePeriodDropdown();
+            });
+
+            function openPeriodDropdown() {
+                periodDropdown.classList.add('show');
+                periodChevron.style.transform = 'rotate(180deg)';
+            }
+
+            function closePeriodDropdown() {
+                periodDropdown.classList.remove('show');
+                periodChevron.style.transform = 'rotate(0deg)';
+            }
+
+            console.log('📅 Period selector initialized');
+        }
+
+        /**
+         * Update statistics for selected time period (demo)
+         */
+        function updateStatsForPeriod(period) {
+            console.log(`📊 Updating demo stats for period: ${period}`);
+
+            // Define different stats for different periods
+            const periodStats = {
+                '1h': { totalTrades: '52', successful: '41', winRate: '79%', profit: '2.145' },
+                '12h': { totalTrades: '324', successful: '251', winRate: '77%', profit: '15.892' },
+                '24h': { totalTrades: '1266', successful: '950', winRate: '75%', profit: '123.765' },
+                '7d': { totalTrades: '8542', successful: '6234', winRate: '73%', profit: '892.341' },
+                '1m': { totalTrades: '35678', successful: '25234', winRate: '71%', profit: '3456.789' }
+            };
+
+            const stats = periodStats[period] || periodStats['24h'];
+
+            // Update the display with new stats
+            const statNumbers = document.querySelectorAll('.stat-number');
+            if (statNumbers.length >= 4) {
+                statNumbers[0].textContent = stats.totalTrades;
+                statNumbers[1].textContent = stats.successful;
+                statNumbers[2].textContent = stats.winRate;
+                statNumbers[3].textContent = stats.profit;
+            }
+
+            // Add visual feedback for the update
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach(card => {
+                card.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    card.style.transform = 'scale(1)';
+                }, 150);
+            });
+        }
+    </script>
+</body>
+</html>

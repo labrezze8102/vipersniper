@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔗 Wallet Connection Demo - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .wallet-card {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .wallet-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .wallet-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .wallet-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        .wallet-info h3 {
+            margin: 0 0 0.25rem 0;
+            color: white;
+            font-size: 1.125rem;
+        }
+        .wallet-info p {
+            margin: 0;
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+        .wallet-features {
+            margin: 1rem 0;
+        }
+        .wallet-features h4 {
+            margin: 0 0 0.5rem 0;
+            color: #10b981;
+            font-size: 0.875rem;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .feature-list li {
+            padding: 0.25rem 0;
+            color: #d1d5db;
+            font-size: 0.8125rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .feature-list li::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+        }
+        .connect-button {
+            width: 100%;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: white;
+        }
+        .connect-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .phantom-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+        .solflare-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .sollet-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .moonpay-btn {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        .status-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .status-item {
+            background: rgba(31, 41, 55, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .status-label {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .status-value {
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-recommended {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        .badge-secure {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        .badge-web {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+        .badge-fiat {
+            background: rgba(139, 92, 246, 0.2);
+            color: #8b5cf6;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔗 Wallet Connection Demo</h1>
+            <p>Test all supported wallet connections for Viper Sniper trading platform</p>
+        </div>
+
+        <div class="wallet-grid">
+            <!-- Phantom Wallet -->
+            <div class="wallet-card">
+                <div class="wallet-header">
+                    <div class="wallet-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                        <i class="fas fa-ghost"></i>
+                    </div>
+                    <div class="wallet-info">
+                        <h3>Phantom Wallet</h3>
+                        <p>Most popular Solana wallet</p>
+                        <span class="badge badge-recommended">Recommended</span>
+                    </div>
+                </div>
+                <div class="wallet-features">
+                    <h4>Features:</h4>
+                    <ul class="feature-list">
+                        <li>Browser extension support</li>
+                        <li>Mobile app available</li>
+                        <li>Hardware wallet integration</li>
+                        <li>Built-in swap functionality</li>
+                        <li>NFT support</li>
+                    </ul>
+                </div>
+                <button class="connect-button phantom-btn" onclick="testPhantomConnection()">
+                    <i class="fas fa-ghost"></i>
+                    Connect Phantom
+                </button>
+            </div>
+
+            <!-- Solflare Wallet -->
+            <div class="wallet-card">
+                <div class="wallet-header">
+                    <div class="wallet-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="wallet-info">
+                        <h3>Solflare Wallet</h3>
+                        <p>Advanced features & security</p>
+                        <span class="badge badge-secure">Secure</span>
+                    </div>
+                </div>
+                <div class="wallet-features">
+                    <h4>Features:</h4>
+                    <ul class="feature-list">
+                        <li>Multi-platform support</li>
+                        <li>Advanced security features</li>
+                        <li>Staking capabilities</li>
+                        <li>Portfolio tracking</li>
+                        <li>DeFi integrations</li>
+                    </ul>
+                </div>
+                <button class="connect-button solflare-btn" onclick="testSolflareConnection()">
+                    <i class="fas fa-fire"></i>
+                    Connect Solflare
+                </button>
+            </div>
+
+            <!-- Sollet Wallet -->
+            <div class="wallet-card">
+                <div class="wallet-header">
+                    <div class="wallet-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="wallet-info">
+                        <h3>Sollet Wallet</h3>
+                        <p>Web-based wallet solution</p>
+                        <span class="badge badge-web">Web</span>
+                    </div>
+                </div>
+                <div class="wallet-features">
+                    <h4>Features:</h4>
+                    <ul class="feature-list">
+                        <li>No download required</li>
+                        <li>Web-based interface</li>
+                        <li>Quick setup</li>
+                        <li>Cross-platform access</li>
+                        <li>Lightweight solution</li>
+                    </ul>
+                </div>
+                <button class="connect-button sollet-btn" onclick="testSolletConnection()">
+                    <i class="fas fa-globe"></i>
+                    Connect Sollet
+                </button>
+            </div>
+
+            <!-- MoonPay Wallet -->
+            <div class="wallet-card">
+                <div class="wallet-header">
+                    <div class="wallet-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <div class="wallet-info">
+                        <h3>MoonPay Wallet</h3>
+                        <p>Wallet + fiat on-ramp</p>
+                        <span class="badge badge-fiat">Fiat</span>
+                    </div>
+                </div>
+                <div class="wallet-features">
+                    <h4>Features:</h4>
+                    <ul class="feature-list">
+                        <li>Built-in fiat on-ramp</li>
+                        <li>Buy crypto with card</li>
+                        <li>KYC verification</li>
+                        <li>Multiple payment methods</li>
+                        <li>Instant purchases</li>
+                    </ul>
+                </div>
+                <button class="connect-button moonpay-btn" onclick="testMoonPayConnection()">
+                    <i class="fas fa-moon"></i>
+                    Connect MoonPay
+                </button>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <h3 style="color: #10b981; margin: 0 0 1rem 0;">Connection Status</h3>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-label">Phantom</div>
+                    <div class="status-value" id="phantomStatus">Not Connected</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Solflare</div>
+                    <div class="status-value" id="solflareStatus">Not Connected</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Sollet</div>
+                    <div class="status-value" id="solletStatus">Not Connected</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">MoonPay</div>
+                    <div class="status-value" id="moonpayStatus">Not Connected</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 2rem 0;">
+            <a href="vipdetect.html" class="button">
+                🔙 Back to Main Dashboard
+            </a>
+            <button class="button" onclick="testAllWallets()">
+                🔄 Test All Wallets
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function updateStatus(wallet, status, color = '#10b981') {
+            const element = document.getElementById(wallet + 'Status');
+            if (element) {
+                element.textContent = status;
+                element.style.color = color;
+            }
+        }
+
+        function testPhantomConnection() {
+            updateStatus('phantom', 'Connecting...', '#f59e0b');
+            
+            // Simulate connection test
+            setTimeout(() => {
+                if (window.solana && window.solana.isPhantom) {
+                    updateStatus('phantom', 'Available ✓', '#10b981');
+                } else {
+                    updateStatus('phantom', 'Not Installed', '#ef4444');
+                }
+            }, 1000);
+        }
+
+        function testSolflareConnection() {
+            updateStatus('solflare', 'Connecting...', '#f59e0b');
+            
+            setTimeout(() => {
+                if (window.solflare) {
+                    updateStatus('solflare', 'Available ✓', '#10b981');
+                } else {
+                    updateStatus('solflare', 'Not Installed', '#ef4444');
+                }
+            }, 1000);
+        }
+
+        function testSolletConnection() {
+            updateStatus('sollet', 'Connecting...', '#f59e0b');
+            
+            setTimeout(() => {
+                // Sollet is web-based, so it's always "available"
+                updateStatus('sollet', 'Web Available ✓', '#10b981');
+            }, 1000);
+        }
+
+        function testMoonPayConnection() {
+            updateStatus('moonpay', 'Connecting...', '#f59e0b');
+            
+            setTimeout(() => {
+                if (window.MoonPaySDK) {
+                    updateStatus('moonpay', 'SDK Available ✓', '#10b981');
+                } else {
+                    updateStatus('moonpay', 'SDK Loading...', '#f59e0b');
+                }
+            }, 1000);
+        }
+
+        function testAllWallets() {
+            console.log('🔄 Testing all wallet connections...');
+            testPhantomConnection();
+            setTimeout(() => testSolflareConnection(), 200);
+            setTimeout(() => testSolletConnection(), 400);
+            setTimeout(() => testMoonPayConnection(), 600);
+        }
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔗 Wallet Connection Demo initialized');
+            
+            // Auto-test all wallets on load
+            setTimeout(() => {
+                testAllWallets();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

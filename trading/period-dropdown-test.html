@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📅 Period Dropdown Test - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .demo-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Trading Stats Styles */
+        .trading-stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stats-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+        .stats-period {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .stats-period:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e7eb;
+        }
+        .period-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            min-width: 120px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+        }
+        .period-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .period-option {
+            padding: 0.5rem 0.75rem;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.875rem;
+        }
+        .period-option:last-child {
+            border-bottom: none;
+        }
+        .period-option:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        .period-option.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .test-info {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #374151;
+            margin: 1rem 0;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Period Dropdown Test</h1>
+            <p>Testing the functional dropdown with 1 Hour, 12 Hours, 24 Hours, 7 Days, and 1 Month options</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎯 Interactive Period Selector</h2>
+            <p>Click on the "24 Hours" dropdown to see all available time periods:</p>
+
+            <!-- Trading Stats Header with Dropdown -->
+            <div class="trading-stats-header">
+                <div class="stats-title">
+                    <i class="fas fa-chart-bar" style="color: #10b981; margin-right: 0.5rem;"></i>
+                    Trading Stats
+                </div>
+                <div class="stats-period" id="statsPeriodSelector">
+                    <span id="selectedPeriod">24 Hours</span>
+                    <i class="fas fa-chevron-down" style="margin-left: 0.5rem; font-size: 0.75rem;" id="periodChevron"></i>
+                    <div class="period-dropdown" id="periodDropdown">
+                        <div class="period-option" data-period="1h">1 Hour</div>
+                        <div class="period-option" data-period="12h">12 Hours</div>
+                        <div class="period-option active" data-period="24h">24 Hours</div>
+                        <div class="period-option" data-period="7d">7 Days</div>
+                        <div class="period-option" data-period="1m">1 Month</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-info">
+                <h4 style="color: #10b981; margin-bottom: 0.5rem;">📋 Test Instructions:</h4>
+                <ol style="color: #d1d5db; margin: 0; padding-left: 1.5rem;">
+                    <li>Click on the "24 Hours" dropdown selector</li>
+                    <li>See the dropdown menu appear with all 5 time period options</li>
+                    <li>Click on any option to select it</li>
+                    <li>Watch the selected period update in the header</li>
+                    <li>Notice the chevron arrow rotation animation</li>
+                    <li>Click outside to close the dropdown</li>
+                </ol>
+            </div>
+
+            <div class="test-info">
+                <h4 style="color: #10b981; margin-bottom: 0.5rem;">✨ Features Demonstrated:</h4>
+                <ul style="color: #d1d5db; margin: 0; padding-left: 1.5rem;">
+                    <li><strong>Smooth Animations:</strong> Dropdown slides in/out with opacity transitions</li>
+                    <li><strong>Visual Feedback:</strong> Hover effects and active state highlighting</li>
+                    <li><strong>Chevron Rotation:</strong> Arrow rotates 180° when dropdown opens</li>
+                    <li><strong>Click Outside to Close:</strong> Dropdown closes when clicking elsewhere</li>
+                    <li><strong>Active State Management:</strong> Selected option is highlighted</li>
+                    <li><strong>Console Logging:</strong> Check browser console for event logs</li>
+                </ul>
+            </div>
+
+            <div class="test-info">
+                <h4 style="color: #10b981; margin-bottom: 0.5rem;">🎨 Available Time Periods:</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
+                    <div style="background: rgba(16, 185, 129, 0.1); padding: 0.5rem; border-radius: 4px; text-align: center;">
+                        <strong>1 Hour</strong><br>
+                        <small style="color: #9ca3af;">Short-term trading</small>
+                    </div>
+                    <div style="background: rgba(16, 185, 129, 0.1); padding: 0.5rem; border-radius: 4px; text-align: center;">
+                        <strong>12 Hours</strong><br>
+                        <small style="color: #9ca3af;">Half-day analysis</small>
+                    </div>
+                    <div style="background: rgba(16, 185, 129, 0.2); padding: 0.5rem; border-radius: 4px; text-align: center;">
+                        <strong>24 Hours</strong><br>
+                        <small style="color: #9ca3af;">Daily overview (default)</small>
+                    </div>
+                    <div style="background: rgba(16, 185, 129, 0.1); padding: 0.5rem; border-radius: 4px; text-align: center;">
+                        <strong>7 Days</strong><br>
+                        <small style="color: #9ca3af;">Weekly trends</small>
+                    </div>
+                    <div style="background: rgba(16, 185, 129, 0.1); padding: 0.5rem; border-radius: 4px; text-align: center;">
+                        <strong>1 Month</strong><br>
+                        <small style="color: #9ca3af;">Long-term analysis</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-info">
+                <h4 style="color: #10b981; margin-bottom: 0.5rem;">🔧 Technical Implementation:</h4>
+                <pre style="color: #d1d5db; font-size: 0.85rem; margin: 0; overflow-x: auto; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 4px;"><code>// Dropdown functionality includes:
+- Click event handling with stopPropagation
+- Smooth CSS transitions and transforms
+- Active state management
+- Outside click detection
+- Chevron rotation animation
+- Console logging for debugging
+
+// CSS features:
+- Backdrop blur effect
+- Smooth opacity transitions
+- Hover state styling
+- Z-index layering
+- Responsive positioning</code></pre>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔗 Navigation</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button">
+                    🔙 View Main Dashboard
+                </a>
+                <a href="trading-stats-demo.html" class="button" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    📊 Trading Stats Demo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📅 Period Dropdown Test Loaded');
+            initializePeriodSelector();
+        });
+
+        /**
+         * Initialize period selector dropdown functionality
+         */
+        function initializePeriodSelector() {
+            const periodSelector = document.getElementById('statsPeriodSelector');
+            const periodDropdown = document.getElementById('periodDropdown');
+            const selectedPeriod = document.getElementById('selectedPeriod');
+            const periodChevron = document.getElementById('periodChevron');
+            const periodOptions = document.querySelectorAll('.period-option');
+
+            if (!periodSelector || !periodDropdown) {
+                console.log('⚠️ Period selector elements not found');
+                return;
+            }
+
+            // Toggle dropdown on click
+            periodSelector.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = periodDropdown.classList.contains('show');
+                
+                console.log(`📅 Dropdown ${isOpen ? 'closing' : 'opening'}`);
+                
+                if (isOpen) {
+                    closePeriodDropdown();
+                } else {
+                    openPeriodDropdown();
+                }
+            });
+
+            // Handle period option selection
+            periodOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    const period = this.dataset.period;
+                    const periodText = this.textContent;
+                    
+                    console.log(`📅 Period selected: ${periodText} (${period})`);
+                    
+                    // Update active state
+                    periodOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update selected period display
+                    selectedPeriod.textContent = periodText;
+                    
+                    // Close dropdown
+                    closePeriodDropdown();
+                    
+                    console.log(`✅ Period changed to: ${periodText}`);
+                });
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                if (periodDropdown.classList.contains('show')) {
+                    console.log('📅 Closing dropdown (clicked outside)');
+                    closePeriodDropdown();
+                }
+            });
+
+            function openPeriodDropdown() {
+                periodDropdown.classList.add('show');
+                periodChevron.style.transform = 'rotate(180deg)';
+                console.log('📅 Dropdown opened');
+            }
+
+            function closePeriodDropdown() {
+                periodDropdown.classList.remove('show');
+                periodChevron.style.transform = 'rotate(0deg)';
+                console.log('📅 Dropdown closed');
+            }
+
+            console.log('✅ Period selector initialized successfully');
+        }
+    </script>
+</body>
+</html>

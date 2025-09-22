@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Compact Performance Demo - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .demo-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .performance-chart {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #374151;
+            margin-bottom: 1rem;
+        }
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .chart-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #10b981;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .time-period-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .time-period-btn {
+            background: #374151;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .time-period-btn.active {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .chart-area {
+            height: 100px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .chart-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 10%;
+            background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+            clip-path: polygon(0 100%, 100% 100%, 100% 100%);
+            transition: all 0.6s ease-out;
+        }
+        .chart-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+        }
+        .chart-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .chart-stat-label {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .chart-stat-value {
+            color: #9ca3af;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        .button.danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        .button.danger:hover {
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin: 0.5rem;
+        }
+        .status-stopped {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+        .status-running {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        @media (max-width: 768px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Compact Performance Demo</h1>
+            <p>Demonstrating improved performance section that fits better and starts at 0</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎯 Current Bot Status</h2>
+            <div style="text-align: center;">
+                <span class="status-indicator status-stopped" id="botStatus">
+                    <i class="fas fa-stop-circle"></i> Bot Stopped
+                </span>
+            </div>
+        </div>
+
+        <div class="demo-grid">
+            <div class="demo-section">
+                <h3>📊 Compact Performance Chart</h3>
+                <div class="performance-chart">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i class="fas fa-chart-area"></i>
+                            Performance
+                        </div>
+                        <div class="time-period-buttons">
+                            <button class="time-period-btn active">1H</button>
+                            <button class="time-period-btn">24H</button>
+                            <button class="time-period-btn">7D</button>
+                        </div>
+                    </div>
+                    <div class="chart-area">
+                        <div class="chart-line" id="demoChart"></div>
+                    </div>
+                    <div class="chart-stats">
+                        <div class="chart-stat">
+                            <div class="chart-stat-label">24h P&L:</div>
+                            <div class="chart-stat-value" id="demoPnL">0.000 SOL</div>
+                        </div>
+                        <div class="chart-stat">
+                            <div class="chart-stat-label">Best Trade:</div>
+                            <div class="chart-stat-value" id="demoBestTrade">0.000 SOL</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h3>🎮 Demo Controls</h3>
+                <div style="text-align: center;">
+                    <button class="button" onclick="startBot()" id="startBtn">
+                        <i class="fas fa-play"></i> Start Bot
+                    </button>
+                    <button class="button danger" onclick="stopBot()" id="stopBtn" disabled>
+                        <i class="fas fa-stop"></i> Stop Bot
+                    </button>
+                    <br>
+                    <button class="button" onclick="addProfit()">
+                        <i class="fas fa-plus"></i> Add Profit
+                    </button>
+                    <button class="button" onclick="addLoss()">
+                        <i class="fas fa-minus"></i> Add Loss
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>✨ Improvements Made</h2>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <strong>📏 Compact Size:</strong> Reduced padding, smaller fonts, 100px chart height (was 140px)
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <strong>🔄 Starts at Zero:</strong> Performance always starts at 0.000 SOL when bot stops
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <strong>🎨 Clear States:</strong> Gray for stopped (0.000), green for active (0.000+)
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <strong>📈 Flat Chart:</strong> Chart shows completely flat line when at zero
+                </li>
+                <li style="padding: 0.5rem 0;">
+                    <strong>⚡ Smooth Transitions:</strong> 0.6s transitions between states
+                </li>
+            </ul>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔗 Navigation</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button">
+                    🔙 Back to Main Dashboard
+                </a>
+                <a href="performance-demo.html" class="button">
+                    📊 Full Performance Demo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let currentPnL = 0;
+        let bestTrade = 0;
+
+        function updateBotStatus(running) {
+            isRunning = running;
+            const statusElement = document.getElementById('botStatus');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+
+            if (running) {
+                statusElement.innerHTML = '<i class="fas fa-play-circle"></i> Bot Running';
+                statusElement.className = 'status-indicator status-running';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            } else {
+                statusElement.innerHTML = '<i class="fas fa-stop-circle"></i> Bot Stopped';
+                statusElement.className = 'status-indicator status-stopped';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        }
+
+        function startBot() {
+            console.log('🚀 Starting demo bot...');
+            updateBotStatus(true);
+            initializePerformance();
+        }
+
+        function stopBot() {
+            console.log('🛑 Stopping demo bot...');
+            updateBotStatus(false);
+            resetPerformance();
+        }
+
+        function initializePerformance() {
+            console.log('🚀 Initializing performance - starting at 0.000 SOL (active)');
+            
+            currentPnL = 0;
+            bestTrade = 0;
+            
+            const pnlElement = document.getElementById('demoPnL');
+            const bestTradeElement = document.getElementById('demoBestTrade');
+            const chartElement = document.getElementById('demoChart');
+
+            // Set to 0.000 SOL with green color (active state)
+            pnlElement.textContent = '0.000 SOL';
+            pnlElement.style.color = '#10b981';
+            bestTradeElement.textContent = '0.000 SOL';
+            bestTradeElement.style.color = '#10b981';
+
+            // Chart shows minimal but active state
+            chartElement.style.height = '25%';
+            chartElement.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            chartElement.style.clipPath = 'polygon(0 100%, 100% 98%, 100% 100%)';
+        }
+
+        function resetPerformance() {
+            console.log('🔄 Resetting performance to zero (bot stopped)');
+            
+            const pnlElement = document.getElementById('demoPnL');
+            const bestTradeElement = document.getElementById('demoBestTrade');
+            const chartElement = document.getElementById('demoChart');
+
+            // Reset to 0.000 SOL with gray color (stopped state)
+            pnlElement.textContent = '0.000 SOL';
+            pnlElement.style.color = '#9ca3af';
+            bestTradeElement.textContent = '0.000 SOL';
+            bestTradeElement.style.color = '#9ca3af';
+
+            // Chart shows flat line (stopped state)
+            chartElement.style.height = '10%';
+            chartElement.style.background = 'linear-gradient(135deg, #374151 0%, #4b5563 100%)';
+            chartElement.style.clipPath = 'polygon(0 100%, 100% 100%, 100% 100%)';
+
+            currentPnL = 0;
+            bestTrade = 0;
+        }
+
+        function addProfit() {
+            if (!isRunning) {
+                alert('Please start the bot first!');
+                return;
+            }
+
+            const profit = (Math.random() * 5 + 1).toFixed(3);
+            currentPnL += parseFloat(profit);
+            bestTrade = Math.max(bestTrade, parseFloat(profit));
+
+            updatePerformanceDisplay();
+        }
+
+        function addLoss() {
+            if (!isRunning) {
+                alert('Please start the bot first!');
+                return;
+            }
+
+            const loss = (Math.random() * 2 + 0.5).toFixed(3);
+            currentPnL -= parseFloat(loss);
+
+            updatePerformanceDisplay();
+        }
+
+        function updatePerformanceDisplay() {
+            const pnlElement = document.getElementById('demoPnL');
+            const bestTradeElement = document.getElementById('demoBestTrade');
+            const chartElement = document.getElementById('demoChart');
+
+            // Update P&L with proper formatting and color
+            const pnlText = currentPnL >= 0 ? `+${currentPnL.toFixed(3)} SOL` : `${currentPnL.toFixed(3)} SOL`;
+            pnlElement.textContent = pnlText;
+            pnlElement.style.color = currentPnL >= 0 ? '#10b981' : '#ef4444';
+
+            bestTradeElement.textContent = `+${bestTrade.toFixed(3)} SOL`;
+
+            // Update chart based on performance
+            const performanceRatio = Math.abs(currentPnL) / 20; // Scale to max 20 SOL
+            const chartHeight = Math.max(25 + (performanceRatio * 60), 25); // 25% to 85%
+            
+            chartElement.style.height = `${Math.min(chartHeight, 85)}%`;
+            chartElement.style.background = currentPnL >= 0 
+                ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                : 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+        }
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📊 Compact Performance Demo initialized');
+            updateBotStatus(false);
+        });
+    </script>
+</body>
+</html>

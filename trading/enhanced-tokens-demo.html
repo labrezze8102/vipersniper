@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Enhanced Tokens Demo - Viper Sniper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #10b981;
+        }
+        .demo-section {
+            background: rgba(55, 65, 81, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .token-preview {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid #374151;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .feature-card {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #374151;
+        }
+        .feature-title {
+            color: #10b981;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+        }
+        .comparison-table th {
+            background: #1f2937;
+            color: #10b981;
+            font-weight: bold;
+        }
+        .old-style {
+            color: #ef4444;
+        }
+        .new-style {
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Enhanced Token Display</h1>
+            <p>Showcasing the improved token visualization and functionality</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>✨ Key Enhancements</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-title">
+                        <i class="fas fa-palette"></i>
+                        Visual Improvements
+                    </div>
+                    <ul style="color: #d1d5db; margin: 0; padding-left: 1rem;">
+                        <li>Larger, colorful token avatars with gradients</li>
+                        <li>Status indicators with pulse animations</li>
+                        <li>Circular risk score progress bars</li>
+                        <li>Enhanced button styling with hover effects</li>
+                        <li>Better typography and spacing</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-title">
+                        <i class="fas fa-info-circle"></i>
+                        More Information
+                    </div>
+                    <ul style="color: #d1d5db; margin: 0; padding-left: 1rem;">
+                        <li>Market cap, volume, and holder count</li>
+                        <li>Token price with smart formatting</li>
+                        <li>Bonding curve progress bars</li>
+                        <li>Token age and detection time</li>
+                        <li>Social links (website, Twitter)</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-title">
+                        <i class="fas fa-mouse-pointer"></i>
+                        Better Interactions
+                    </div>
+                    <ul style="color: #d1d5db; margin: 0; padding-left: 1rem;">
+                        <li>Enhanced "Trade" button with gradient</li>
+                        <li>Quick copy mint address functionality</li>
+                        <li>Direct links to social media</li>
+                        <li>Hover effects and animations</li>
+                        <li>Better mobile responsiveness</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-title">
+                        <i class="fas fa-shield-alt"></i>
+                        Smart Features
+                    </div>
+                    <ul style="color: #d1d5db; margin: 0; padding-left: 1rem;">
+                        <li>Intelligent price formatting</li>
+                        <li>Number abbreviations (K/M/B)</li>
+                        <li>Relative time displays</li>
+                        <li>Hot token indicators</li>
+                        <li>Live data badges</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>📊 Before vs After Comparison</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Before (Old)</th>
+                        <th>After (Enhanced)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Column Order</strong></td>
+                        <td class="old-style">Token → Time → Status → Amount → P&L → Risk</td>
+                        <td class="new-style">Token → Status → Time → Position → P&L → Risk</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Token Avatar</strong></td>
+                        <td class="old-style">Small status dot (8px)</td>
+                        <td class="new-style">Large gradient avatar (40px) with status ring</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Token Information</strong></td>
+                        <td class="old-style">Name, symbol, mint only</td>
+                        <td class="new-style">Name, symbol, price, market cap, volume, holders, age</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Status Display</strong></td>
+                        <td class="old-style">Third column, simple badges</td>
+                        <td class="new-style">Second column, enhanced animated badges</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Risk Display</strong></td>
+                        <td class="old-style">Simple percentage text</td>
+                        <td class="new-style">Circular progress bar with gradient</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Actions</strong></td>
+                        <td class="old-style">Basic link and copy buttons</td>
+                        <td class="new-style">Enhanced Trade button + social links</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Formatting</strong></td>
+                        <td class="old-style">Raw numbers</td>
+                        <td class="new-style">Smart formatting (K/M/B, relative time)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎨 Visual Examples</h2>
+            
+            <div class="token-preview">
+                <h4 style="color: #10b981; margin-bottom: 1rem;">Example: High-Value Token</h4>
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #111827; border-radius: 8px;">
+                    <div style="position: relative;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; border: 2px solid #10b981; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                            <div style="color: white; font-weight: 700; font-size: 0.875rem;">P</div>
+                        </div>
+                        <div style="position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: #10b981; border-radius: 50%; border: 2px solid #1f2937; animation: pulse 2s infinite;"></div>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
+                            <div style="font-weight: 700; color: white; font-size: 0.95rem;">PumpCoin</div>
+                            <div style="background: #10b981; color: white; padding: 1px 4px; border-radius: 4px; font-size: 0.5rem; font-weight: 600;">LIVE</div>
+                            <div style="background: #f59e0b; color: white; padding: 1px 4px; border-radius: 4px; font-size: 0.5rem; font-weight: 600;">HOT</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
+                            <div style="font-size: 0.8rem; color: #3b82f6; font-weight: 600;">$PUMP</div>
+                            <div style="font-size: 0.7rem; color: #9ca3af;">• 2h old • $0.0045</div>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; margin-top: 6px;">
+                            <div style="font-size: 0.65rem; color: #9ca3af;">MC: $2.3M</div>
+                            <div style="font-size: 0.65rem; color: #9ca3af;">Vol: $456K</div>
+                            <div style="font-size: 0.65rem; color: #9ca3af;">Holders: 1,234</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: conic-gradient(#10b981 25%, #374151 25%); display: flex; align-items: center; justify-content: center;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background: #1f2937; display: flex; align-items: center; justify-content: center;">
+                                <div style="color: #10b981; font-weight: 700; font-size: 0.75rem;">25%</div>
+                            </div>
+                        </div>
+                        <div style="color: #10b981; font-size: 0.65rem; font-weight: 600; margin-top: 4px;">LOW</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="token-preview">
+                <h4 style="color: #f59e0b; margin-bottom: 1rem;">Example: Analyzing Token</h4>
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #111827; border-radius: 8px;">
+                    <div style="position: relative;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; border: 2px solid #f59e0b; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                            <div style="color: white; font-weight: 700; font-size: 0.875rem;">M</div>
+                        </div>
+                        <div style="position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: #f59e0b; border-radius: 50%; border: 2px solid #1f2937; animation: pulse 2s infinite;"></div>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
+                            <div style="font-weight: 700; color: white; font-size: 0.95rem;">MoonToken</div>
+                            <div style="background: #10b981; color: white; padding: 1px 4px; border-radius: 4px; font-size: 0.5rem; font-weight: 600;">LIVE</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
+                            <div style="font-size: 0.8rem; color: #3b82f6; font-weight: 600;">$MOON</div>
+                            <div style="font-size: 0.7rem; color: #9ca3af;">• Just now</div>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                <span style="font-size: 0.6rem; color: #9ca3af;">Bonding Progress</span>
+                                <span style="font-size: 0.6rem; color: #9ca3af;">67.3%</span>
+                            </div>
+                            <div style="width: 100%; height: 4px; background: #374151; border-radius: 2px; overflow: hidden;">
+                                <div style="width: 67.3%; height: 100%; background: linear-gradient(90deg, #10b981, #059669); transition: width 0.3s ease;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <span style="background: #f59e0b; color: white; padding: 0.4rem 0.8rem; border-radius: 16px; font-size: 0.7rem; font-weight: 700;">ANALYZING</span>
+                        <div style="font-size: 0.6rem; color: #f59e0b; margin-top: 4px; animation: pulse 2s infinite;">⚡ Processing</div>
+                    </div>
+                    <div style="margin-left: 1rem; text-align: center;">
+                        <div style="font-weight: 600; color: white; margin-bottom: 4px;">2:34:56 PM</div>
+                        <div style="font-size: 0.7rem; color: #10b981; margin-bottom: 2px;">PumpFun</div>
+                        <div style="font-size: 0.65rem; color: #6b7280;">Detected just now</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔗 Navigation</h2>
+            <div style="text-align: center;">
+                <a href="vipdetect.html" class="button">
+                    🔙 Back to Main Dashboard
+                </a>
+                <a href="trading-status-test.html" class="button" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    📊 Status Test
+                </a>
+                <a href="stop-button-test.html" class="button" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                    🛑 Stop Test
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Enhanced Tokens Demo Loaded');
+            console.log('✨ Showcasing improved token display features');
+        });
+    </script>
+</body>
+</html>

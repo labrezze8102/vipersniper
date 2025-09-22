@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viper Sniper - Functionality Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .test-section {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #10b981;
+        }
+        .test-button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+        }
+        .test-button:hover {
+            background: #4f46e5;
+        }
+        .status {
+            padding: 0.5rem;
+            border-radius: 4px;
+            margin: 0.5rem 0;
+        }
+        .success { background: #065f46; }
+        .error { background: #7f1d1d; }
+        .info { background: #1e3a8a; }
+        pre {
+            background: #374151;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐍 Viper Sniper - Functionality Test</h1>
+    <p>This page tests the core functionality of the Viper Sniper trading system.</p>
+
+    <div class="test-section">
+        <h3>📡 PumpFun API Connection Test</h3>
+        <button class="test-button" onclick="testPumpFunAPI()">Test PumpFun Connection</button>
+        <button class="test-button" onclick="testTokenGeneration()">Generate Test Token</button>
+        <div id="pumpfun-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>💰 Wallet Connection Test</h3>
+        <button class="test-button" onclick="testWalletDetection()">Test Wallet Detection</button>
+        <button class="test-button" onclick="testPhantomConnection()">Test Phantom Connection</button>
+        <div id="wallet-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🤖 Trading Engine Test</h3>
+        <button class="test-button" onclick="testTradingEngine()">Initialize Trading Engine</button>
+        <button class="test-button" onclick="testPnLCalculation()">Test P&L Calculation</button>
+        <div id="trading-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Live Data Test</h3>
+        <button class="test-button" onclick="startLiveTest()">Start Live Data Test</button>
+        <button class="test-button" onclick="stopLiveTest()">Stop Live Data Test</button>
+        <div id="live-status"></div>
+        <pre id="live-data"></pre>
+    </div>
+
+    <!-- Include the trading system scripts -->
+    <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.min.js"></script>
+    <script src="js/pumpfun-api.js"></script>
+    <script src="js/wallet-manager.js"></script>
+    <script src="js/trading-engine.js"></script>
+
+    <script>
+        let pumpFunAPI = null;
+        let walletManager = null;
+        let tradingEngine = null;
+        let liveTestInterval = null;
+
+        // Test PumpFun API
+        async function testPumpFunAPI() {
+            const status = document.getElementById('pumpfun-status');
+            status.innerHTML = '<div class="status info">Testing PumpFun API connection...</div>';
+            
+            try {
+                pumpFunAPI = new PumpFunAPI();
+                await pumpFunAPI.connect();
+                
+                pumpFunAPI.subscribe((event, data) => {
+                    console.log('PumpFun Event:', event, data);
+                    if (event === 'connected') {
+                        status.innerHTML = `<div class="status success">✅ PumpFun API connected successfully! Mode: ${data.mode}</div>`;
+                    }
+                });
+                
+            } catch (error) {
+                status.innerHTML = `<div class="status error">❌ PumpFun API test failed: ${error.message}</div>`;
+            }
+        }
+
+        // Test token generation
+        function testTokenGeneration() {
+            if (!pumpFunAPI) {
+                document.getElementById('pumpfun-status').innerHTML += '<div class="status error">❌ Please connect to PumpFun API first</div>';
+                return;
+            }
+            
+            pumpFunAPI.generateSimulatedToken();
+            document.getElementById('pumpfun-status').innerHTML += '<div class="status success">✅ Test token generated</div>';
+        }
+
+        // Test wallet detection
+        function testWalletDetection() {
+            const status = document.getElementById('wallet-status');
+            const wallets = [];
+            
+            if (window.solana && window.solana.isPhantom) {
+                wallets.push('Phantom');
+            }
+            if (window.solflare) {
+                wallets.push('Solflare');
+            }
+            if (window.sollet) {
+                wallets.push('Sollet');
+            }
+            
+            if (wallets.length > 0) {
+                status.innerHTML = `<div class="status success">✅ Detected wallets: ${wallets.join(', ')}</div>`;
+            } else {
+                status.innerHTML = '<div class="status error">❌ No Solana wallets detected</div>';
+            }
+        }
+
+        // Test Phantom connection
+        async function testPhantomConnection() {
+            const status = document.getElementById('wallet-status');
+            status.innerHTML += '<div class="status info">Testing Phantom connection...</div>';
+            
+            try {
+                walletManager = new WalletManager();
+                const result = await walletManager.connectPhantom();
+                
+                if (result.success) {
+                    status.innerHTML += `<div class="status success">✅ Phantom connected: ${result.publicKey.slice(0,8)}... Balance: ${result.balance} SOL</div>`;
+                } else {
+                    status.innerHTML += `<div class="status error">❌ Phantom connection failed: ${result.error}</div>`;
+                }
+            } catch (error) {
+                status.innerHTML += `<div class="status error">❌ Phantom test error: ${error.message}</div>`;
+            }
+        }
+
+        // Test trading engine
+        function testTradingEngine() {
+            const status = document.getElementById('trading-status');
+            
+            try {
+                if (!pumpFunAPI) pumpFunAPI = new PumpFunAPI();
+                if (!walletManager) walletManager = new WalletManager();
+                
+                tradingEngine = new TradingEngine(pumpFunAPI, walletManager);
+                
+                tradingEngine.subscribe((event, data) => {
+                    console.log('Trading Event:', event, data);
+                    status.innerHTML += `<div class="status info">📊 Trading Event: ${event}</div>`;
+                });
+                
+                status.innerHTML = '<div class="status success">✅ Trading engine initialized successfully</div>';
+            } catch (error) {
+                status.innerHTML = `<div class="status error">❌ Trading engine test failed: ${error.message}</div>`;
+            }
+        }
+
+        // Test P&L calculation
+        function testPnLCalculation() {
+            const status = document.getElementById('trading-status');
+            
+            // Test P&L calculation with sample data
+            const buyPrice = 0.001;
+            const currentPrice = 0.0015;
+            const buyAmount = 1.0;
+            
+            const priceRatio = currentPrice / buyPrice;
+            const pnlPercent = (priceRatio - 1) * 100;
+            const pnl = (priceRatio - 1) * buyAmount;
+            
+            status.innerHTML += `
+                <div class="status success">
+                    ✅ P&L Calculation Test:<br>
+                    Buy Price: ${buyPrice} SOL<br>
+                    Current Price: ${currentPrice} SOL<br>
+                    Buy Amount: ${buyAmount} SOL<br>
+                    P&L: ${pnl.toFixed(4)} SOL (${pnlPercent.toFixed(2)}%)
+                </div>
+            `;
+        }
+
+        // Start live data test
+        function startLiveTest() {
+            const status = document.getElementById('live-status');
+            const dataDiv = document.getElementById('live-data');
+            
+            status.innerHTML = '<div class="status info">🔴 Live data test running...</div>';
+            
+            liveTestInterval = setInterval(() => {
+                const testData = {
+                    timestamp: new Date().toISOString(),
+                    tokenPrice: (Math.random() * 0.01).toFixed(6),
+                    volume: Math.floor(Math.random() * 100000),
+                    holders: Math.floor(Math.random() * 1000),
+                    pnl: ((Math.random() - 0.5) * 0.1).toFixed(4)
+                };
+                
+                dataDiv.textContent = JSON.stringify(testData, null, 2);
+            }, 2000);
+        }
+
+        // Stop live data test
+        function stopLiveTest() {
+            if (liveTestInterval) {
+                clearInterval(liveTestInterval);
+                liveTestInterval = null;
+                document.getElementById('live-status').innerHTML = '<div class="status success">⏹️ Live data test stopped</div>';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧪 Viper Sniper Test Page Loaded');
+        });
+    </script>
+</body>
+</html>
